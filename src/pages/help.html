@@ -1,0 +1,157 @@
+<html>
+  <head>
+    <title>Help – SCI Companion</title>
+    <link rel="stylesheet" href="/styles/help.css" />
+  </head>
+  <body>
+    <main class="doc">
+      <header class="doc-header">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="20" height="20" class="pixel" /> SCI Companion</a>
+        <nav aria-label="Sections">
+          <a href="#start">Getting started</a>
+          <a href="#saving">Saving</a>
+          <a href="#editors">Editors</a>
+          <a href="#scripts">Scripts</a>
+          <a href="#keys">Shortcuts</a>
+          <a href="#about">About</a>
+        </nav>
+      </header>
+      <div class="ega-strip" aria-hidden="true"></div>
+
+      <article>
+        <h1>SCI Companion for the web</h1>
+        <p class="lede">
+          An IDE for the games made with Sierra's Creative Interpreter, SCI0 to SCI1.1: the engine behind
+          King's Quest IV, Space Quest III, Quest for Glory and many others. It is a browser reimplementation of
+          Phil Fortier's <a href="https://scicompanion.com/">SCI Companion</a>. Everything runs on your computer:
+          game files are never uploaded.
+        </p>
+
+        <section id="start">
+          <h2>Getting started</h2>
+          <h3>Start a new game</h3>
+          <p>
+            Pick one of the template games on the start screen. The <strong>SCI0</strong> template is a 16-colour EGA
+            game with a text parser; the <strong>SCI1.1</strong> template is a 256-colour VGA point-and-click game with
+            messages and digital audio. A template is a small, complete game you can build on.
+          </p>
+          <h3>Open an existing game</h3>
+          <p>
+            Choose <em>Open folder</em> and select the folder that contains <code>resource.map</code>, or drop the folder
+            (or a zip of it) anywhere on the page. The version of the engine is detected from the files. Games from
+            SCI0 (1988) through SCI1.1 (1993) are supported; 32-bit SCI2 games are not.
+          </p>
+          <h3>Find your way around</h3>
+          <p>
+            The <em>Game explorer</em> tab lists every resource by type. Double-click a resource to open it in an editor
+            tab. <em>Source files</em> lists the script sources and headers in the game's <code>src</code> folder. Use the
+            menu button at the top right for game-wide commands such as <em>Find in files</em> and <em>Compile all</em>.
+          </p>
+        </section>
+
+        <section id="saving">
+          <h2>How saving works</h2>
+          <ul>
+            <li><strong>Save</strong> in an editor (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>S</kbd>) writes the resource into the game.</li>
+            <li>The game itself is kept in this browser's storage automatically, and appears under <em>Recent games</em>.
+              Clearing site data removes it, so keep a copy outside the browser too.</li>
+            <li><strong>Save to folder</strong> writes the changed files to a real folder on disk (Chromium-based browsers).
+              If you opened the game from a folder, it writes back to that folder.</li>
+            <li><strong>Export zip</strong> downloads the whole game folder as one file, in any browser.</li>
+          </ul>
+          <p>
+            To play the game, open the saved folder in <a href="https://www.scummvm.org/">ScummVM</a>, or run it with the
+            interpreter in DOSBox as you would with the desktop SCI Companion.
+          </p>
+        </section>
+
+        <section id="editors">
+          <h2>Editors</h2>
+          <dl>
+            <dt>Views</dt>
+            <dd>Sprites and animations: loops of cels. Pixel tools, palette, mirrored loops, cel placement, animation
+              preview, and image import (with colour matching or dithering to the game's palette).</dd>
+            <dt>Pics</dt>
+            <dd>Backgrounds. SCI0 pics are drawings made of commands (lines, fills, pen strokes) on three screens:
+              <em>visual</em> (what you see), <em>priority</em> (depth) and <em>control</em> (walkable areas and triggers).
+              Scrub through the commands with the slider or the command list, draw with the tools, drag points to adjust,
+              and test with the <em>fake ego</em>. VGA pics add a background image and palette; SCI1.1 adds polygons.</dd>
+            <dt>Scripts</dt>
+            <dd>Game logic. See <a href="#scripts">Scripts</a> below.</dd>
+            <dt>Texts and messages</dt>
+            <dd>Strings shown by the game. SCI1.1 messages are keyed by noun, verb, case and sequence, with names
+              kept in header files that scripts include.</dd>
+            <dt>Vocabulary</dt>
+            <dd>The words the SCI0 text parser understands, grouped into synonyms with word classes.</dd>
+            <dt>Sounds and audio</dt>
+            <dd>MIDI-style music with per-device channels, cues and loop points; preview through the built-in synthesizer
+              or a MIDI device, import and export Standard MIDI files. Digital audio clips can be played, exported and
+              replaced from WAV files.</dd>
+            <dt>Fonts, cursors and palettes</dt>
+            <dd>Bitmap fonts (with a text preview), mouse cursors with hot spots, and 256-colour palettes.</dd>
+          </dl>
+          <p>
+            Resource types without a dedicated editor open as a hex view. Any resource can be exported as a patch file
+            (<code>view.012</code>, <code>12.v56</code>…) and imported into another game.
+          </p>
+        </section>
+
+        <section id="scripts">
+          <h2>Scripts</h2>
+          <p>
+            Scripts are written in SCI Script, a Lisp-like object-oriented language. Sources live in <code>src/*.sc</code>
+            with shared definitions in <code>*.sh</code> headers.
+          </p>
+          <ul>
+            <li><strong>Compile</strong> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>B</kbd>) builds the script you are editing and reports
+              errors in the Output pane; click an error to jump to it.</li>
+            <li><strong>Compile all</strong> rebuilds every script, in dependency order.</li>
+            <li><strong>Disassembly</strong> shows the compiled byte code next to the source.</li>
+            <li>Scripts without source (as in original Sierra games) open as a disassembly, and can be
+              <strong>decompiled</strong> back to source.</li>
+          </ul>
+          <p>
+            The language itself is described in the original
+            <a href="https://scicompanion.com/Documentation/index.html">SCI Companion documentation</a>, which applies
+            here too.
+          </p>
+        </section>
+
+        <section id="keys">
+          <h2>Keyboard shortcuts</h2>
+          <p>On macOS use <kbd>⌘</kbd> where <kbd>Ctrl</kbd> is shown.</p>
+          <table>
+            <tbody>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>S</kbd></th><td>Save the current editor</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></th><td>Save all open editors</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></th><td>Undo / redo</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></th><td>Find in all source files</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>F</kbd></th><td>Find and replace in the script editor (type <code>:120</code> to go to a line)</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>B</kbd></th><td>Compile the current script</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>/</kbd></th><td>Comment or uncomment the selected lines</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+scroll</th><td>Zoom a picture, view, font or cursor</td></tr>
+              <tr><th><kbd>F2</kbd> <kbd>F3</kbd> <kbd>F4</kbd></th><td>Pic editor: visual, priority, control screen</td></tr>
+              <tr><th><kbd>Space</kbd></th><td>Sound editor: play / pause</td></tr>
+              <tr><th><kbd>Enter</kbd>, <kbd>Delete</kbd></th><td>Game explorer: open / delete the selected resources</td></tr>
+            </tbody>
+          </table>
+          <p>Each editor shows its own tool shortcuts in the button tooltips.</p>
+        </section>
+
+        <section id="about">
+          <h2>About</h2>
+          <p>
+            This is an independent reimplementation of SCI Companion (© Philip Fortier and contributors) using web
+            standards: custom elements, ES modules, Canvas, Web Audio, IndexedDB and the File System Access API, built
+            with <a href="https://greenwoodjs.dev/">Greenwood</a>. Like the original it is free software under the
+            GNU General Public License, version 2 or later. The template games are those distributed with SCI Companion.
+          </p>
+          <p>
+            Differences from the desktop application: games run in ScummVM or DOSBox rather than being launched from the
+            IDE, there is no interactive debugger, and lip-sync generation from recorded speech is not included.
+          </p>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

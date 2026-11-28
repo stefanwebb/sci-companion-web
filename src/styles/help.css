@@ -1,0 +1,53 @@
+/* Documentation page. (The app shell locks body scrolling; this page scrolls inside <main>.) */
+.doc {
+  height: 100dvh;
+  overflow: auto;
+  scroll-behavior: smooth;
+
+  & .doc-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: var(--bar-height);
+    padding: 0 16px;
+    background: var(--surface);
+    & .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    & nav { display: flex; gap: 16px; overflow-x: auto; white-space: nowrap; }
+    & nav a { color: var(--text-muted); text-decoration: none; }
+    & nav a:hover { color: var(--accent); }
+  }
+  & .ega-strip { position: sticky; top: var(--bar-height); z-index: 2; height: 3px; }
+
+  & article {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  & h1 { font-size: 30px; margin-bottom: 12px; }
+  & .lede { font-size: 17px; color: var(--text-muted); }
+  & section { margin-top: 44px; scroll-margin-top: 60px; }
+  & h2 { font-size: 20px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  & h3 { margin: 20px 0 4px; }
+  & p { margin: 0 0 12px; }
+  & ul { margin: 0 0 12px; padding-left: 22px; }
+  & li { margin-bottom: 6px; }
+  & dl { margin: 0 0 12px; }
+  & dt { font-weight: 650; margin-top: 12px; }
+  & dd { margin: 2px 0 0; color: var(--text-muted); }
+  & code { font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--surface-3); }
+  & table { border-collapse: collapse; width: 100%; margin-bottom: 12px; }
+  & th, & td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  & th { white-space: nowrap; font-weight: 500; width: 1%; }
+}

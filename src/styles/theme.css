@@ -1,0 +1,107 @@
+/* Design tokens. Dark by default (pixel art reads best on a dark surround); follows the OS unless overridden. */
+:root {
+  color-scheme: dark light;
+
+  --bg: light-dark(#eeece6, #14151a);
+  --surface: light-dark(#fbfaf7, #1c1e25);
+  --surface-2: light-dark(#f1efe9, #23262f);
+  --surface-3: light-dark(#e4e1d8, #2c303b);
+  --border: light-dark(#d2cec2, #353a47);
+  --border-strong: light-dark(#b3ae9f, #4a5062);
+  --text: light-dark(#1b1c21, #e7e5de);
+  --text-muted: light-dark(#63656f, #9b9eac);
+  --text-faint: light-dark(#8d8f98, #6c7080);
+  --accent: light-dark(#0057b8, #5ec4ff);
+  --accent-contrast: light-dark(#ffffff, #06131c);
+  --accent-soft: light-dark(#0057b81a, #5ec4ff24);
+  --danger: light-dark(#b3261e, #ff7a70);
+  --warning: light-dark(#8a5a00, #ffcc66);
+  --success: light-dark(#1d6b32, #6fdc8c);
+  --canvas-bg: light-dark(#c9c6bc, #0c0d10);
+  --checker-a: light-dark(#d9d6cc, #24262d);
+  --checker-b: light-dark(#c6c2b6, #1a1c22);
+  --shadow: 0 8px 28px light-dark(#0002, #0009);
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --gap: 8px;
+  --bar-height: 40px;
+
+  /* The 16 EGA colours: the app's signature strip and the SCI0 palette. */
+  --ega-0: #000000; --ega-1: #0000aa; --ega-2: #00aa00; --ega-3: #00aaaa;
+  --ega-4: #aa0000; --ega-5: #aa00aa; --ega-6: #aa5500; --ega-7: #aaaaaa;
+  --ega-8: #555555; --ega-9: #5555ff; --ega-10: #55ff55; --ega-11: #55ffff;
+  --ega-12: #ff5555; --ega-13: #ff55ff; --ega-14: #ffff55; --ega-15: #ffffff;
+  --ega-strip: linear-gradient(90deg,
+    var(--ega-1) 0 6.66%, var(--ega-9) 0 13.33%, var(--ega-3) 0 20%, var(--ega-11) 0 26.66%,
+    var(--ega-2) 0 33.33%, var(--ega-10) 0 40%, var(--ega-14) 0 46.66%, var(--ega-6) 0 53.33%,
+    var(--ega-4) 0 60%, var(--ega-12) 0 66.66%, var(--ega-5) 0 73.33%, var(--ega-13) 0 80%,
+    var(--ega-8) 0 86.66%, var(--ega-7) 0 93.33%, var(--ega-15) 0 100%);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1 { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 15px; font-weight: 650; }
+h3 { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+
+a { color: var(--accent); }
+code, kbd, pre { font-family: var(--font-mono); }
+kbd {
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+canvas.pixel, img.pixel { image-rendering: pixelated; }
+
+::selection { background: var(--accent-soft); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.checker {
+  background-color: var(--checker-a);
+  background-image: conic-gradient(var(--checker-b) 25%, transparent 0 50%, var(--checker-b) 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[hidden] { display: none !important; }

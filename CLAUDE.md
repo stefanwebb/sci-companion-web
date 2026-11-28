@@ -1,0 +1,64 @@
+# SCI Companion (web)
+
+A browser reimplementation of [SCICompanion](https://github.com/icefallgames/SCICompanion) (an IDE for
+Sierra SCI0 – SCI1.1 games) built with [Greenwood](https://greenwoodjs.dev/) and vanilla HTML/CSS/JS.
+No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports GPL code).
+
+## Commands
+
+- `npm run dev` – Greenwood dev server on http://localhost:1984
+- `npm run build` / `npm run serve` – production build into `public/` and serve it on :8080
+- `npm test` – `node --test test/` (all of `src/lib/` runs under Node)
+- `npm run templates` – repack `vendor/scicompanion/` into `src/assets/templates/*.json` (zips wrapped in JSON as base64, so any static server serves them)
+
+## Layout
+
+- `src/lib/` – **pure logic, no DOM**. Everything here must import cleanly in Node.
+  - `core/` – byte streams, SCI version model, resource map/packages, `Game` (virtual game folder), zip, ini.
+  - `resources/` – one module per resource format (view, pic, font, cursor, palette, text, message, vocab, sound…).
+  - `script/` – compiled-script reader, disassembler, SCO, compiler, decompiler.
+- `src/components/` – custom elements (browser only). `src/pages/`, `src/layouts/`, `src/styles/` – Greenwood.
+- `src/assets/templates/` – generated packs (base64 zips in JSON) of the template games / samples / include files.
+- `vendor/scicompanion/` – files copied from the original distribution (template games, samples, headers).
+- `test/` – `node:test` suites; `test/helpers.js` loads template games (`loadTemplateGame('sci0'|'sci11')`).
+
+## Conventions
+
+- ES modules, 2-space indent, single quotes, semicolons, JSDoc for public APIs. No TypeScript, no build-time deps.
+- Relative imports with explicit `.js` extensions.
+- Binary data is `Uint8Array`; use `ByteReader` / `ByteWriter` from `core/stream.js` (little-endian helpers).
+- SCI strings are single-byte: bytes map 1:1 to JS code units (`bytesToString` / `stringToBytes`), never UTF-8.
+- Resource codecs follow one shape: `readX(bytes, version) -> plain model object` and
+  `writeX(model, version) -> Uint8Array`. Models are plain data (objects/arrays/typed arrays) so they can be
+  structured-cloned for undo. Reading must tolerate slightly corrupt data; writing must round-trip.
+- The SCI "version" is a bag of traits (`core/version.js`, mirrors SCICompanion's `SCIVersion`); branch on the
+  specific trait (e.g. `version.ViewFormat`), never on a game name.
+- Pixel buffers are top-down, row-major `Uint8Array` of palette indices unless stated otherwise.
+- Throw `Error` with a message a user can act on; never `console.log` in library code.
+- Every lib module gets a `test/<name>.test.js`. Tests must pass with only the vendored template games;
+  tests against extra real games are opt-in via `SCI_TEST_GAMES=<folder of game folders>` and skip otherwise.
+
+## UI conventions (`src/components/`, `src/app/`, `src/styles/`)
+
+- Custom elements in the **light DOM** (no shadow roots), styled by global CSS using native nesting, `light-dark()`
+  and the tokens in `src/styles/theme.css`. Shared control classes (`.btn`, `.toolbar`, `.badge`, `table.grid`,
+  `dialog.dialog`, `.menu`, `.empty-state`) are in `controls.css`. Never hard-code colours outside the token set
+  (pixel art colours excepted). Both light and dark themes must work.
+- Build DOM with `h()`, `fill()`, `button()`, `icon()` from `src/app/dom.js`; dialogs/toasts/menus from
+  `src/app/dialogs.js` (`formDialog`, `confirmDialog`, `showDialog`, `showMenu`, `toast`). No `alert()`/`confirm()`.
+- A resource editor is a custom element extending `ResourceEditor` (`src/components/editors/base.js`): implement
+  `decode(bytes, version)`, `encode(model, version)`, `build()` (create DOM once: a `.toolbar` row then one body
+  element; the element itself is a 2-row grid) and `refresh()` (sync DOM to `this.model`). Change the model only
+  inside `this.mutate((model) => { … })` so undo/redo, dirty state and Save work; for continuous gestures call
+  `this.pushUndo()` once at gesture start, mutate directly, then `this.markDirty()` + targeted redraws.
+  `text-editor.js`, `vocab-editor.js` and `message-editor.js` are small complete examples.
+  Optional hooks: `activate()` / `deactivate()` (tab shown/hidden), `handleKey(event, { inText })` (return true if
+  handled; Cmd/Ctrl+S, Z, Shift+Z are already handled by the shell), `disconnectedCallback()` for cleanup.
+- Shared widgets: `sc-pixel-canvas` (zoomable indexed-image surface that reports pointer events in image pixels and
+  has an overlay canvas, selection rectangle and point markers), `sc-palette-picker` (swatches with primary/secondary
+  colour), `sc-code-editor` (text editor with pluggable tokenizer). Read their header comments before using them.
+- Editors register in `src/app/register-editors.js` (editor element, optional explorer thumbnail renderer via
+  `registerThumbnail`, optional "new resource" factory via `registerDefaultResource`).
+- Keyboard accessible: real `<button>`s, labels on inputs, visible focus. Pointer gestures use Pointer Events.
+- The dev server (`npm run dev`, http://localhost:1984) live-reloads. The open game is kept in the URL hash
+  (`#game=<id>`), so each browser tab can work on its own game.

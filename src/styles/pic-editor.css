@@ -1,0 +1,391 @@
+/* Pic editor (src/components/editors/pic-editor.js). Overlay colours drawn on top of pictures use the EGA
+   tokens: they have to read against arbitrary artwork, not against the app's surfaces. */
+.pic-editor {
+  --pic-outline: color-mix(in srgb, var(--text) 35%, transparent);
+
+  & .pic-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  & .pic-main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* ---- toolbar ---- */
+  & .toolbar select { min-height: 28px; padding: 2px 6px; }
+  & .pic-pen { gap: 0; }
+  & .pic-pen-toggle {
+    min-width: 26px;
+    padding: 3px 6px;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    font-weight: 700;
+    color: var(--text-faint);
+    &[aria-pressed="true"] { color: var(--accent); }
+  }
+  & .pic-pen-color {
+    padding: 3px 5px;
+    margin-left: -1px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  & .pic-pen-style { padding: 2px 4px 2px 6px; gap: 2px; }
+  & .pic-zoom-label { min-width: 34px; text-align: center; align-self: center; }
+
+  /* ---- canvas ---- */
+  & sc-pixel-canvas {
+    &.drop-target { outline: 2px dashed var(--accent); outline-offset: -6px; }
+    &[data-tool="none"] .pc-stage { cursor: default; }
+    &[data-tool="history"] .pc-stage { cursor: help; }
+    & .pc-pad { padding: 24px 36px 24px 24px; }
+    & .pc-stage { background: var(--ega-15); }
+  }
+  & .pic-vectors {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 0 0.6px var(--ega-0)) drop-shadow(0 0 0.6px var(--ega-0));
+    & * { vector-effect: non-scaling-stroke; }
+    & .pic-band { stroke-width: 1.5; opacity: 0.9; }
+    & .pic-poly {
+      fill: color-mix(in srgb, var(--poly-color) 14%, transparent);
+      stroke: var(--poly-color);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      &.selected { stroke-width: 2.5; fill: color-mix(in srgb, var(--poly-color) 28%, transparent); }
+      /* Contained-access polygons surround the walkable area: tinting it all would hide the picture. */
+      &.type3 { fill: none; }
+      &.type3.selected { fill: color-mix(in srgb, var(--poly-color) 8%, transparent); }
+      &.new { fill: none; stroke: var(--ega-15); stroke-dasharray: 5 3; }
+    }
+    & .pic-handle {
+      fill: var(--ega-15);
+      stroke: var(--ega-0);
+      stroke-width: 1;
+      &.first { fill: var(--ega-10); }
+      &.hover { fill: var(--ega-14); }
+    }
+    & .pic-paste-box, & .pic-ego-box { fill: none; stroke: var(--ega-15); stroke-width: 1; stroke-dasharray: 4 3; }
+    & .pic-ego-base { fill: var(--ega-10); opacity: 0.75; stroke: none; &.blocked { fill: var(--ega-12); } }
+  }
+  & .type0 { --poly-color: var(--ega-10); }
+  & .type1 { --poly-color: var(--ega-11); }
+  & .type2 { --poly-color: var(--ega-12); }
+  & .type3 { --poly-color: var(--ega-14); }
+
+  /* The priority bands strip to the right of the picture. */
+  & .pic-pribar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% + 6px);
+    width: 18px;
+    box-shadow: 0 0 0 1px var(--border-strong);
+    touch-action: none;
+    &.editable { cursor: ns-resize; }
+    & .pic-pribar-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      box-shadow: inset 0 1px 0 var(--ega-0);
+    }
+  }
+
+  /* ---- position bar and status line ---- */
+  & .pic-posbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    & input[type="range"] { flex: 1; min-width: 0; }
+    & .pic-pos-label {
+      min-width: 88px;
+      text-align: right;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  & .pic-status {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 26px;
+    padding: 3px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    & .spacer { flex: 1; min-width: 8px; }
+    & .pic-status-pos { min-width: 132px; color: var(--text); font-variant-numeric: tabular-nums; }
+    & .pic-status-colors { display: flex; gap: 12px; min-width: 200px; font-variant-numeric: tabular-nums; }
+    & .pic-readout i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 5px;
+      vertical-align: -1px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px var(--pic-outline);
+    }
+    & .pic-status-hint {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-faint);
+      &.warn { color: var(--warning); }
+    }
+  }
+
+  /* ---- side pane ---- */
+  & .pic-side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+  }
+  & .pic-thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  & .pic-thumb {
+    display: grid;
+    gap: 3px;
+    padding: 3px 3px 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+    cursor: pointer;
+    & canvas { display: block; width: 100%; height: auto; border-radius: 2px; background: var(--canvas-bg); }
+    & kbd { padding: 0 3px; border-bottom-width: 1px; font-size: 9px; }
+    &:hover { border-color: var(--border-strong); }
+    &[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  }
+  & .pic-commands, & .pic-polygons {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  & .pic-pane-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--border);
+    & .spacer { flex: 1; }
+    & .hint { color: var(--text-faint); font-size: 11px; }
+  }
+  & .pic-list {
+    position: relative;
+    overflow-y: auto;
+    outline: none;
+    font-size: 12px;
+    &:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-soft); }
+  }
+  & .pic-list-spacer { position: relative; }
+  & .pic-list-rows { position: absolute; top: 0; left: 0; right: 0; }
+  & .pic-cmd {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 22px;
+    padding: 0 8px 0 4px;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+    &:hover { background: var(--surface-2); }
+    &.pending { color: var(--text-faint); }
+    &.selected { background: var(--accent-soft); }
+    /* The draw position: everything above the green line has been drawn. */
+    &.current { box-shadow: inset 0 -2px 0 var(--success); }
+    &.start { padding-left: 48px; color: var(--text-faint); font-style: italic; }
+    & .pic-cmd-num {
+      flex: none;
+      width: 36px;
+      color: var(--text-faint);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    & .pic-cmd-chip {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--pic-outline);
+    }
+    & .pic-cmd-text { flex: 1; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    & .pic-cmd-swatch { flex: none; width: 16px; height: 10px; border-radius: 2px; box-shadow: 0 0 0 1px var(--pic-outline); }
+  }
+  & .pic-polys {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 6px;
+    overflow: auto;
+  }
+  & .pic-polys-empty { padding: 10px 6px; color: var(--text-muted); font-size: 12px; }
+  & .pic-poly-row {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    &.selected { border-color: var(--accent); background: var(--accent-soft); }
+    & select, & input { width: 100%; min-width: 0; min-height: 24px; padding: 1px 4px; font-size: 12px; }
+    & .pic-poly-swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--poly-color); box-shadow: 0 0 0 1px var(--pic-outline); }
+  }
+}
+
+/* Tabs in the side pane and in the EGA palette dialog. */
+.pic-side-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  & button {
+    flex: 1;
+    padding: 6px 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    &:hover { color: var(--text); }
+    &[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
+  }
+}
+
+/* A colour chip on a toolbar button: the current visual / priority / control colour. */
+.pic-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 18px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--pic-outline, #8886);
+  color: var(--ega-0);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  &[data-dark="true"] { color: var(--ega-15); }
+}
+
+.pic-pen-shape {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+}
+
+/* Colour, pen and ego choosers (Popover API). */
+.pic-popover {
+  inset: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  &:popover-open { display: grid; gap: 10px; justify-items: start; }
+  & .hint { max-width: 300px; color: var(--text-muted); font-size: 12px; }
+  & sc-palette-picker { width: 300px; }
+  & label.field { justify-content: space-between; gap: 12px; width: 100%; }
+  &.pic-ego-popover select, &.pic-ego-popover input { width: 150px; }
+}
+
+.pic-swatches {
+  display: grid;
+  gap: 3px;
+  &.cols8 { grid-template-columns: repeat(8, 30px); }
+  &.cols8.large { grid-template-columns: repeat(8, 46px); }
+  &.cols16 { grid-template-columns: repeat(16, 22px); gap: 2px; }
+  &.cols4 { grid-template-columns: repeat(4, 84px); }
+  &.large .pic-swatch { height: 30px; }
+  &.named .pic-swatch { padding: 0 6px; text-align: left; }
+}
+.pic-swatch {
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--pic-outline, #8886);
+  color: var(--ega-0);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  image-rendering: pixelated;
+  &[data-dark="true"] { color: var(--ega-15); }
+  &[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; z-index: 1; }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
+}
+
+.pic-pens {
+  display: grid;
+  grid-template-columns: repeat(8, auto);
+  gap: 2px;
+}
+.pic-pen-cell {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  &:hover { background: var(--surface-3); }
+  &[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+}
+
+/* Dialog contents. */
+.pic-pal-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.pic-vga-edit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  & input[type="color"] { width: 44px; height: 28px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: none; }
+}
+dialog.dialog sc-palette-picker { width: min(368px, 80vw); }
+.pic-import-layout {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.pic-import-stage {
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--canvas-bg);
+  & canvas { display: block; width: 320px; height: auto; background: var(--ega-15); }
+}
+.pic-import { display: grid; gap: 10px; }
+.pic-import label.field { white-space: normal; align-items: flex-start; & input { margin-top: 3px; } }
+.pic-too-big { color: var(--danger) !important; }

@@ -1,0 +1,21 @@
+{
+  "name": "sci-companion-web",
+  "version": "0.1.0",
+  "description": "SCI Companion for the web - an IDE for Sierra SCI0 to SCI1.1 games, reimplemented with Greenwood and vanilla web standards",
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "greenwood develop",
+    "build": "greenwood build",
+    "serve": "greenwood serve",
+    "test": "node --test test/",
+    "templates": "node scripts/build-templates.mjs"
+  },
+  "devDependencies": {
+    "@greenwood/cli": "^0.34.0"
+  }
+}

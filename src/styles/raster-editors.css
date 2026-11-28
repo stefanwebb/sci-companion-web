@@ -1,0 +1,412 @@
+/* View, font and cursor editors: a drawing canvas between fixed-width side panels. */
+
+.raster-editor {
+  & .toolbar { row-gap: 4px; }
+  & .raster-toolgroup .btn { min-width: 30px; }
+  & .raster-pen-size input { width: 52px; }
+  & .raster-zoom { min-width: 36px; text-align: center; align-self: center; }
+}
+
+.raster-body {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr) 286px;
+  min-height: 0;
+  &.cursor-body { grid-template-columns: minmax(0, 1fr) 286px; }
+  &.font-body { grid-template-columns: 380px minmax(0, 1fr) 286px; }
+}
+
+.raster-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  &.right { border-right: 0; border-left: 1px solid var(--border); }
+}
+
+.raster-panel {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+  & > h3 { font-size: 11px; }
+}
+
+.raster-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  & > input, & > select { width: 100%; min-width: 0; color: var(--text); font-size: 13px; }
+}
+.raster-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  & .raster-row { grid-template-columns: auto minmax(0, 1fr); }
+}
+.raster-inline { display: flex; gap: 6px; align-items: center; min-width: 0; & select { flex: 1; min-width: 0; } }
+.raster-note { color: var(--text-faint); font-size: 12px; line-height: 1.35; }
+
+.raster-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  &.wrap { flex-wrap: wrap; }
+  & input[type="range"] { flex: 1; min-width: 0; }
+}
+.raster-fps { color: var(--text-muted); font-size: 12px; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.raster-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  & .btn { border-radius: 0; margin-left: -1px; }
+  & .btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-left: 0; }
+  & .btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  & .btn[aria-pressed="true"] { z-index: 1; }
+}
+
+/* ---- centre column ---- */
+.raster-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-width: 0;
+  min-height: 0;
+  &.no-strip { grid-template-rows: minmax(0, 1fr) auto; }
+  & .pixel-canvas.drop-target { outline: 2px dashed var(--accent); outline-offset: -6px; }
+  & .pixel-canvas[data-tool="select"] .pc-stage { cursor: cell; }
+  & .pixel-canvas[data-tool="zoom"] .pc-stage { cursor: zoom-in; }
+  & .pixel-canvas[data-tool="placement"] .pc-stage { cursor: move; }
+  & .pixel-canvas[data-tool="eyedropper"] .pc-stage { cursor: copy; }
+}
+.raster-canvas-wrap {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+.raster-empty-note {
+  position: absolute;
+  inset: auto 0 16px;
+  justify-self: center;
+  text-align: center;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.raster-status {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 24px;
+  padding: 0 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  & .spacer { flex: 1; }
+  & .raster-status-pos { min-width: 130px; }
+  & .raster-status-color { min-width: 150px; }
+}
+
+/* ---- thumbnails, cel strip, loop list ---- */
+.raster-thumb-box {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 2px;
+  background-size: 8px 8px;
+  & canvas { display: block; }
+}
+
+.raster-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 88px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.raster-strip-cels {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow: auto hidden;
+  padding-bottom: 2px;
+}
+.raster-cel {
+  flex: none;
+  display: grid;
+  grid-template-rows: 52px auto;
+  justify-items: center;
+  gap: 1px;
+  width: 66px;
+  padding: 3px 3px 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+  & .raster-thumb-box { width: 58px; height: 50px; }
+  & small { font-size: 10.5px; line-height: 1.2; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  &:hover { border-color: var(--border-strong); }
+  &[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); & small { color: var(--accent); } }
+}
+.raster-strip-actions {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-content: center;
+  gap: 4px;
+}
+
+.raster-list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 48px;
+  overflow: hidden auto;
+  margin: 0 -4px;
+}
+/* The loop list takes whatever height the animation panel leaves. */
+.raster-side.left > .raster-panel:has(> .raster-list) {
+  flex: 1 1 0;
+  min-height: 150px;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.raster-side.left > .raster-panel:has(> .raster-anim-stage) { flex: none; }
+.raster-loop {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  & .raster-thumb-box { width: 40px; height: 40px; }
+  & .raster-loop-text { display: grid; line-height: 1.25; min-width: 0; }
+  & strong { font-weight: 600; }
+  & small { color: var(--text-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &:hover { background: var(--surface-2); }
+  &[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); }
+}
+
+/* ---- animation preview ---- */
+.raster-anim-stage {
+  display: grid;
+  place-items: center;
+  height: 136px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-size: 8px 8px;
+}
+.raster-anim-frame {
+  position: relative;
+  display: block;
+  line-height: 0;
+  &::after {
+    content: "";
+    position: absolute;
+    left: -200px;
+    right: -200px;
+    top: var(--baseline, 100%);
+    border-top: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+}
+
+/* ---- colours ---- */
+.raster-colors {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  & .raster-color-text { flex: 1; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.raster-chips {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 30px;
+}
+.raster-chip {
+  position: absolute;
+  width: 22px;
+  height: 20px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--surface), 0 0 0 2px var(--border-strong);
+  &.primary { left: 0; top: 0; }
+  &.secondary { right: 0; bottom: 0; }
+}
+.raster-chip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  min-width: 58px;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  &::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--chip, #000);
+    box-shadow: inset 0 0 0 1px #0005;
+  }
+  &:hover { background: var(--surface-3); }
+}
+.raster-palette-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  & input[type="color"] { width: 30px; height: 26px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: none; cursor: pointer; }
+  & .btn { margin-left: auto; }
+}
+/* 256 colours: compact rows; entries the palette doesn't define stay visible but hatched. */
+.view-editor .palette-picker.large .swatch { min-width: 0; aspect-ratio: auto; height: 12px; }
+.view-editor .palette-picker .swatch.unused {
+  opacity: 1;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 2px, rgb(140 140 140 / 0.7) 2px 3px); /* reads on any swatch colour, in both themes */
+  }
+}
+
+/* ---- import / make-font dialogs ---- */
+.raster-import {
+  display: grid;
+  gap: 10px;
+  & .raster-import-preview {
+    display: grid;
+    place-items: center;
+    min-height: 120px;
+    max-height: 240px;
+    padding: 10px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-size: 8px 8px;
+    & canvas { display: block; max-width: none; }
+  }
+  & .font-make-preview { background: #fff; justify-items: start; }
+  & .raster-import-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+  & .raster-import-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    & input { width: 72px; }
+  }
+}
+
+/* ---- font editor ---- */
+.font-atlas-scroll {
+  max-height: max(200px, calc(100vh - 470px));
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #c4c4c4;
+}
+.font-atlas {
+  position: relative;
+  width: max-content;
+  line-height: 0;
+  cursor: pointer;
+  outline-offset: 2px;
+  & canvas { display: block; }
+}
+.font-atlas-cursor {
+  position: absolute;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 3px #000a;
+  pointer-events: none;
+}
+.font-char-label { font-weight: 600; font-variant-numeric: tabular-nums; }
+.font-preview {
+  min-height: 48px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  & canvas { display: block; }
+}
+.font-side textarea { width: 100%; font-family: var(--font-mono); font-size: 12.5px; }
+
+/* ---- cursor editor ---- */
+.cursor-swatches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.cursor-swatch {
+  position: relative;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background-size: 8px 8px;
+  &.v0 { background: #000; color: #fff; }
+  &.v1 { background: #fff; color: #000; }
+  &.v3 { background: #aaa; color: #000; }
+  &.v2 { color: var(--text); }
+  & span { font-size: 11px; }
+  &.primary::before, &.secondary::after {
+    position: absolute;
+    top: -7px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+  &.primary::before { content: "1"; left: -5px; }
+  &.secondary::after { content: "2"; right: -5px; }
+  &.primary { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
+.cursor-preview {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.cursor-preview-image {
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-size: 8px 8px;
+}
+.cursor-try-boxes { display: grid; gap: 6px; }
+.cursor-try {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  &.light { background: #d8d8d8; color: #333; }
+  &.dark { background: #1a1a1e; color: #bbb; }
+}
