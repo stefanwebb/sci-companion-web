@@ -5,6 +5,8 @@
 // Model: { pic, polygons }. The libraries in lib/resources/pic*.js and polygon.js are pure, so undo
 // snapshots are shallow copies: commands, polygons and the palette are never modified in place.
 
+import { encodeIndexedPNG } from '../../lib/image/png.js';
+import { encodeIndexedTIFF } from '../../lib/image/tiff.js';
 import { h, button, fill, icon, downloadFile, pickFiles, cmdKey, shortcutLabel, blitIndexed } from '../../app/dom.js';
 import { showDialog, formDialog, showMenu, toast } from '../../app/dialogs.js';
 import { ResourceEditor } from './base.js';
@@ -1815,7 +1817,9 @@ export class PicEditor extends ResourceEditor {
   showPicMenu(anchor) {
     const isVGA = this.traits.isVGA;
     showMenu(anchor, [
-      { label: `Export the ${SCREENS[this.screen].name.toLowerCase()} screen as PNG`, icon: 'download', onclick: () => this.exportPNG() },
+      { heading: `Export the ${SCREENS[this.screen].name.toLowerCase()} screen (lossless)` },
+      { label: 'PNG image', icon: 'download', onclick: () => this.exportImage('png') },
+      { label: 'TIFF image', icon: 'download', onclick: () => this.exportImage('tiff') },
       '-',
       !isVGA && { label: this.renderer.undithered ? 'Show dithered colours' : 'Show undithered colours', onclick: () => this.toggleUndithered() },
       { label: this.canvas.showGrid ? 'Hide the pixel grid' : 'Show the pixel grid (when zoomed in)', icon: 'grid', onclick: () => { this.canvas.showGrid = !this.canvas.showGrid; } },
@@ -1848,15 +1852,33 @@ export class PicEditor extends ResourceEditor {
     this.fitZoom();
   }
 
-  exportPNG() {
+  /**
+   * Exports the current screen losslessly as an indexed (palette) PNG or TIFF: every pixel keeps its exact
+   * palette index, so the file can be re-imported without any colour matching. The 1.2 Sierra aspect
+   * setting is recorded in the file's resolution fields when it's switched on.
+   */
+  async exportImage(format) {
     const r = this.current;
     if (!r) return;
-    const canvas = h('canvas');
+    const screen = SCREENS[this.screen].name.toLowerCase();
     const buffer = this.screen === PicScreen.Priority ? r.priority : this.screen === PicScreen.Control ? r.control : r.visual;
-    blitIndexed(canvas, buffer, r.width, r.height, this.screen === PicScreen.Visual ? this._visualColors : EGA_COLORS_RGBA32);
-    canvas.toBlob((blob) => {
-      if (blob) downloadFile(`pic${this.number}-${SCREENS[this.screen].name.toLowerCase()}.png`, blob, 'image/png');
-    }, 'image/png');
+    const image = {
+      width: r.width,
+      height: r.height,
+      pixels: buffer,
+      palette: [...(this.screen === PicScreen.Visual ? this._visualColors : EGA_COLORS_RGBA32)],
+      pixelAspect: this.canvas.pixelAspect ?? 1,
+    };
+    const name = `pic${this.number}-${screen}`;
+    try {
+      if (format === 'tiff') {
+        downloadFile(`${name}.tiff`, encodeIndexedTIFF({ ...image, description: `SCI pic ${this.number}, ${screen} screen` }), 'image/tiff');
+      } else {
+        downloadFile(`${name}.png`, await encodeIndexedPNG({ ...image, text: { Software: 'SCI Companion', Description: `SCI pic ${this.number}, ${screen} screen` } }), 'image/png');
+      }
+    } catch (e) {
+      toast(`Export failed: ${e.message}`, 'error');
+    }
   }
 
   // ---- keyboard ------------------------------------------------------------------------------------
