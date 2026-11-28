@@ -20,6 +20,31 @@ npm test         # unit tests (node --test), no browser needed
 
 Requires Node.js 22.18 or newer.
 
+## Command line (headless)
+
+Everything the app does is also available from the terminal, for scripting and for AI agents such as Claude Code:
+
+```sh
+node cli/sci.js help                                    # all commands (also: npm run sci -- help)
+node cli/sci.js info -g ~/games/kq4                     # engine version, resource counts
+node cli/sci.js extract view -o sprites -g ~/games/kq4  # every view as a lossless PNG sheet
+node cli/sci.js extract pic:1 --format tiff --screen all -g ~/games/kq4
+node cli/sci.js import hero.png --as view:12 -g mygame  # images, MIDI, WAV, text, JSON, patch files
+node cli/sci.js compile -g mygame --json                # structured compile errors
+node cli/sci.js decompile --all -g ~/games/kq4
+node cli/sci.js new-game mygame --template sci11 --name "My Game"
+```
+
+71 commands cover inspecting games, extracting and importing every resource type (PNG / TIFF / GIF, MIDI, WAV,
+text, TSV, JSON and SCI patch files), editing text, messages, vocabulary, sounds, palettes and pics, compiling,
+decompiling and disassembling scripts, and project management. `--json` gives one machine-readable result per
+command, `--dry-run` previews changes and `--backup` keeps the originals. Exported images are palette-indexed and
+carry their placement data, so they import back losslessly.
+
+The repository includes a [Claude Code skill](.claude/skills/sci-companion/SKILL.md) that teaches Claude to use
+the CLI: open the repository in Claude Code and ask for things like "extract all the sprites from this game".
+Its command reference is generated from the CLI (`node scripts/gen-skill-reference.mjs`; a test keeps it in sync).
+
 ## What it does
 
 | Area | Features |
@@ -43,7 +68,7 @@ src/
   pages/, layouts/      Greenwood pages (the app, the help page) and the shared HTML shell
   components/           custom elements: shell, explorer, shared widgets, one editor per resource type
   app/                  browser glue: workspace state, IndexedDB store, file access, dialogs, registrations
-  lib/                  pure logic with no DOM, usable from Node
+  lib/                  pure logic with no DOM, usable from Node (also: convert/ formats, image/ PNG+TIFF+GIF, project/)
     core/               byte streams, engine version model + detection, resource maps/packages, codecs, zip
     resources/          one codec per resource format (view, pic, font, cursor, palette, text, message, …)
     script/             parser, compiler, compiled-script reader, disassembler, decompiler, .sco files
@@ -52,7 +77,9 @@ src/
   assets/templates/     generated packs (zips as base64 JSON) of the template games, samples and headers
 vendor/scicompanion/    files copied from the original distribution (see below)
 test/                   node:test suites
-scripts/                build-templates.mjs (repacks vendor/ into src/assets/templates/)
+cli/                    the command-line interface (sci.js, one module per command group in commands/)
+.claude/skills/         the Claude Code skill for the CLI
+scripts/                build-templates.mjs (repacks vendor/), gen-skill-reference.mjs
 ```
 
 `CLAUDE.md` documents the code conventions in more detail.

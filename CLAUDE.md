@@ -79,7 +79,17 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
 - Format conversion lives in `src/lib/convert/` (pure, no node:fs, so the app can use it too): `registerExporter`,
   `registerImporter`, `registerModelCodec` (gives the generic `json` format). `extract` / `import` / `formats`
   are driven entirely by that registry; converter options declared there become command-line options.
-- Images: `src/lib/image/png.js` and `tiff.js` encode/decode PNG and TIFF without a canvas (indexed images keep
-  palette indices: use them for lossless exports).
+- Images: `src/lib/image/png.js`, `tiff.js`, `gif.js` encode/decode without a canvas (indexed images keep
+  palette indices: use them for lossless exports). Exported resource images carry a JSON description (placement,
+  loop layout, hot spot…) in a PNG `sci-companion` text chunk / TIFF ImageDescription / GIF comment; the importers
+  use it to put cels back exactly.
+- Shared game-management logic (new game from template, blank resources, delete/duplicate/renumber rules, zip,
+  audio clips) lives in `src/lib/project/`; script project helpers in `src/lib/script/project-tasks.js`. The app
+  and the CLI both call these: don't re-implement them in either.
+- Audio clip notation (CLI): `42` = sound effect 42; `110:2,1,0,1` = speech for message 110 (noun, verb, case,
+  sequence); `@0320201.001` base-36 names also work.
+- The Claude Code skill in `.claude/skills/sci-companion/` documents the CLI for agents. After changing commands,
+  options or formats run `node scripts/gen-skill-reference.mjs` (test/skill-reference.test.js fails otherwise), and
+  update SKILL.md's examples if a workflow changed.
 - CLI tests: `test/cli-*.test.js` with `tempGame()` / `runCli()` from `test/cli-helpers.js`. Never run a writing
   command against `vendor/` — always on a temp copy.
