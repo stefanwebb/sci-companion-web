@@ -2,6 +2,9 @@
 
 import { ResourceType } from '../lib/core/resource-types.js';
 import { GameLookups } from '../lib/script/lookups.js';
+import { findScriptSource } from '../lib/script/project-tasks.js';
+
+export { findScriptSource, scriptNumberOfSource } from '../lib/script/project-tasks.js';
 
 const lookupsCache = new WeakMap();
 
@@ -26,32 +29,6 @@ export function getLookups(game) {
 
 export function resetLookups(game) {
   lookupsCache.delete(game);
-}
-
-/** The source file of a script resource (via its name in game.ini), or undefined if it has none. */
-export function findScriptSource(game, number) {
-  const name = game.getResourceName(ResourceType.Script, number);
-  const candidates = [];
-  if (name) candidates.push(`src/${name}.sc`);
-  candidates.push(`src/script.${String(number).padStart(3, '0')}.sc`, `src/n${String(number).padStart(3, '0')}.sc`, `src/${number}.sc`);
-  for (const c of candidates) {
-    const found = game.findFile(c);
-    if (found) return found;
-  }
-  return undefined;
-}
-
-/** The script number a source file compiles to, or null (headers, or files not registered in game.ini). */
-export function scriptNumberOfSource(game, path) {
-  if (!/\.sc$/i.test(path)) return null;
-  const text = game.readTextFile(path) ?? '';
-  const direct = /\(\s*script#?\s+(\d+)\s*\)/i.exec(text) ?? /\(\s*script#?\s+\$([0-9a-f]+)\s*\)/i.exec(text);
-  if (direct) return parseInt(direct[1], direct[0].includes('$') ? 16 : 10);
-  const base = path.split('/').pop().replace(/\.sc$/i, '').toLowerCase();
-  for (const [key, value] of game.ini.entries('Script')) {
-    if (value.toLowerCase() === base && /^n\d+$/i.test(key)) return parseInt(key.slice(1), 10);
-  }
-  return null;
 }
 
 /** Opens the right tab for a script: its source when there is one, else the disassembly. */

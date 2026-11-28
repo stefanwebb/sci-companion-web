@@ -677,8 +677,12 @@ export class SoundEditor extends ResourceEditor {
         // The digital sample is not part of the music: keep it, on the devices that had it.
         imported.digital = current.digital;
         if (current.format === SoundFormat.SCI1) {
+          const known = new Set(getDevices(imported).map((d) => d.type));
           for (const track of current.tracks) {
-            if (track.hasDigital) setChannelOn(imported, track.type, imported.channels.length, true);
+            if (!track.hasDigital) continue;
+            if (known.has(track.type)) setChannelOn(imported, track.type, imported.channels.length, true);
+            // A track for a device the editor doesn't know (e.g. Laura Bow 2's $16 track): keep it for the sample.
+            else if (!imported.tracks.some((t) => t.type === track.type)) imported.tracks.push({ type: track.type, channelIds: [], hasDigital: true });
           }
         } else {
           for (const track of imported.tracks) track.hasDigital = true;

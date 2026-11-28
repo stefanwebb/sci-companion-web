@@ -235,7 +235,8 @@ export function encodeRGBTIFF({ width, height, data, alpha = true, compression =
 /**
  * Decodes a TIFF (first image only).
  * @returns {{width:number, height:number, data:Uint8Array, palette?:Array<[number,number,number,number]>, indices?:Uint8Array}}
- *   `data` is RGBA. Palette images also return `indices` and the colour map as `palette`.
+ *   `data` is RGBA. Palette images also return `indices` and the colour map as `palette`. `description`
+ *   (the ImageDescription tag) is present when the file has one.
  */
 export function decodeTIFF(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -301,6 +302,12 @@ export function decodeTIFF(bytes) {
 
   const data = new Uint8Array(width * height * 4);
   const max = (1 << bitDepth) - 1;
+  const extra = {};
+  if (tags.has(270)) {
+    const chars = tags.get(270);
+    const end = chars.indexOf(0);
+    extra.description = (end >= 0 ? chars.slice(0, end) : chars).map((c) => String.fromCharCode(c)).join('');
+  }
   const sample = (y, index) => {
     if (bitDepth === 8) return raw[y * rowBytes + index];
     const bit = index * bitDepth;
@@ -322,7 +329,7 @@ export function decodeTIFF(bytes) {
         data[p] = c[0]; data[p + 1] = c[1]; data[p + 2] = c[2]; data[p + 3] = 255;
       }
     }
-    return { width, height, data, palette, indices };
+    return { width, height, data, palette, indices, ...extra };
   }
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -341,7 +348,7 @@ export function decodeTIFF(bytes) {
       }
     }
   }
-  return { width, height, data };
+  return { width, height, data, ...extra };
 }
 
 export function isTIFF(bytes) {

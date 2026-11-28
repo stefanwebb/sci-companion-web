@@ -5,16 +5,14 @@ import { ResourceType } from '../lib/core/resource-types.js';
 import { registerResourceEditor, registerFileEditor, registerTool } from './editors.js';
 import { registerDefaultResource } from './resource-actions.js';
 import { installBuildHooks } from './build.js';
-import { createText, writeText } from '../lib/resources/text.js';
-import { createMessage, writeMessage, readMessage, DEFAULT_MESSAGE_VERSION } from '../lib/resources/message.js';
+import { BLANK_RESOURCE_TYPES, createBlankResource } from '../lib/project/blank-resources.js';
 import { registerThumbnail, putRGBA32 } from './thumbnails.js';
 import { blitIndexed } from './dom.js';
-import { readView, writeView, createView } from '../lib/resources/view.js';
-import { readPalette, writePalette, createPalette, clonePalette, getDisplayPalette, loadGlobalPalette, paletteToRGBA32 } from '../lib/resources/palette.js';
-import { readFont, writeFont, createFont, renderText } from '../lib/resources/font.js';
-import { readCursor, writeCursor, createCursor, cursorRGBA32 } from '../lib/resources/cursor.js';
-import { readPic, writePic, createDefaultPic } from '../lib/resources/pic.js';
-import { createSound, writeSound } from '../lib/resources/sound.js';
+import { readView } from '../lib/resources/view.js';
+import { readPalette, getDisplayPalette, paletteToRGBA32 } from '../lib/resources/palette.js';
+import { readFont, renderText } from '../lib/resources/font.js';
+import { readCursor, cursorRGBA32 } from '../lib/resources/cursor.js';
+import { readPic } from '../lib/resources/pic.js';
 import { drawPic, picScreenToRGBA, PicScreen } from '../lib/resources/pic-render.js';
 
 // ---- graphics: explorer thumbnails and blank resources -----------------------------------------
@@ -62,37 +60,14 @@ registerResourceEditor(ResourceType.View, 'sc-view-editor', () => import('../com
 registerResourceEditor(ResourceType.Font, 'sc-font-editor', () => import('../components/editors/font-editor.js'));
 registerResourceEditor(ResourceType.Cursor, 'sc-cursor-editor', () => import('../components/editors/cursor-editor.js'));
 
-registerDefaultResource(ResourceType.View, (game) => writeView(createView(game.version), game.version));
-registerDefaultResource(ResourceType.Pic, (game) => writePic(createDefaultPic(game.version), game.version));
-registerDefaultResource(ResourceType.Font, (game) => writeFont(createFont(game.version), game.version));
-registerDefaultResource(ResourceType.Cursor, (game) => writeCursor(createCursor(), game.version));
-registerDefaultResource(ResourceType.Sound, (game) => writeSound(createSound(game.version), game.version));
-registerDefaultResource(ResourceType.Palette, (game) => {
-  // Start from the game's global palette when it has one: a fresh all-black palette is rarely wanted.
-  const global = loadGlobalPalette(game);
-  return writePalette(global ? clonePalette(global) : createPalette(), game.version);
-});
+// Blank resources for "New …" (src/lib/project/blank-resources.js, shared with the CLI's `new`).
+for (const type of BLANK_RESOURCE_TYPES) registerDefaultResource(type, (game) => createBlankResource(game, type));
 
 // ---- text-like resources ----------------------------------------------------------------------
 registerResourceEditor(ResourceType.Text, 'sc-text-editor', () => import('../components/editors/text-editor.js'));
 registerResourceEditor(ResourceType.Message, 'sc-message-editor', () => import('../components/editors/message-editor.js'));
 registerResourceEditor(ResourceType.Vocab, 'sc-vocab-editor', () => import('../components/editors/vocab-editor.js'),
   (game, number) => number === game.version.MainVocabResource && game.version.HasSaidVocab);
-
-registerDefaultResource(ResourceType.Text, (game) => writeText(createText(), game.version));
-registerDefaultResource(ResourceType.Message, (game) => {
-  // Match the message format the game already uses.
-  let msgVersion = DEFAULT_MESSAGE_VERSION;
-  const existing = game.list(ResourceType.Message)[0];
-  if (existing) {
-    try {
-      msgVersion = readMessage(existing.data, game.version).version;
-    } catch {
-      // Fall back to the default format.
-    }
-  }
-  return writeMessage(createMessage(msgVersion), game.version);
-});
 
 // ---- scripts and other project text files ------------------------------------------------------
 registerResourceEditor(ResourceType.Script, 'sc-disassembly-viewer', () => import('../components/editors/script-editor.js'));

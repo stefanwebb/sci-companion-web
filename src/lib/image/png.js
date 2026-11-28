@@ -186,6 +186,7 @@ function unfilter(data, offset, width, height, bpp, rowBytes) {
  * Decodes any standard PNG (all colour types and bit depths, interlaced or not).
  * @returns {Promise<{width:number, height:number, data:Uint8Array, palette?:Array<[number,number,number,number]>, indices?:Uint8Array}>}
  *   `data` is RGBA (8 bits per channel). For palette images, `indices` and `palette` (RGBA entries) are also given.
+ *   `text` holds the tEXt chunks (keyword -> Latin-1 text); it is only present when the file has some.
  */
 export async function decodePNG(bytes) {
   for (let i = 0; i < 8; i++) if (bytes[i] !== SIGNATURE[i]) throw new Error('Not a PNG file');
@@ -198,6 +199,7 @@ export async function decodePNG(bytes) {
   let interlace = 0;
   let palette = null;
   let trns = null;
+  let text = null;
   const idat = [];
   while (pos + 8 <= bytes.length) {
     const length = view.getUint32(pos);
@@ -215,6 +217,12 @@ export async function decodePNG(bytes) {
       for (let i = 0; i + 2 < data.length; i += 3) palette.push([data[i], data[i + 1], data[i + 2], 255]);
     } else if (type === 'tRNS') {
       trns = data;
+    } else if (type === 'tEXt') {
+      const zero = data.indexOf(0);
+      if (zero > 0) {
+        text ??= {};
+        text[String.fromCharCode(...data.subarray(0, zero))] = Array.from(data.subarray(zero + 1), (b) => String.fromCharCode(b)).join('');
+      }
     } else if (type === 'IDAT') {
       idat.push(data);
     } else if (type === 'IEND') break;
@@ -290,7 +298,9 @@ export async function decodePNG(bytes) {
       writePass(rows, passWidth, passHeight, rowBytes, x0, y0, dx, dy);
     }
   }
-  return indices ? { width, height, data, palette, indices } : { width, height, data };
+  const result = indices ? { width, height, data, palette, indices } : { width, height, data };
+  if (text) result.text = text;
+  return result;
 }
 
 export function isPNG(bytes) {

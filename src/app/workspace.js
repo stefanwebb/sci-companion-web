@@ -4,6 +4,7 @@
 import { Game } from '../lib/core/game.js';
 import { resourceInfo } from '../lib/core/resource-types.js';
 import { unzip } from '../lib/core/zip.js';
+import { createGameFromTemplate } from '../lib/project/new-game.js';
 import * as store from './store.js';
 import { writeToDirectory, downloadGameZip, pickSaveDirectory } from './fs-access.js';
 import { debounce } from './dom.js';
@@ -74,17 +75,10 @@ class Workspace extends EventTarget {
     const template = manifest.templates.find((t) => t.id === templateId);
     if (!template) throw new Error(`Unknown template ${templateId}`);
     const files = await this.fetchTemplateZip(template.file);
-    const game = new Game(files);
-    game.name = name;
     // New games use Sierra script syntax (the templates are stored in the older SCI Studio syntax).
-    try {
-      const { convertNewGame } = await import('./build.js');
-      const { errors } = await convertNewGame(this, game);
-      for (const e of errors ?? []) this.log(`Syntax conversion: ${e.file ?? ''} ${e.message ?? e}`, 'warning');
-    } catch (e) {
-      this.log(`The template's scripts could not be converted to Sierra syntax: ${e.message}`, 'warning');
-    }
-    game.takePendingChanges();
+    const { game, conversion, conversionError } = await createGameFromTemplate(files, { name });
+    for (const e of conversion?.errors ?? []) this.log(`Syntax conversion: ${e.file ?? ''} ${e.message ?? e}`, 'warning');
+    if (conversionError) this.log(`The template's scripts could not be converted to Sierra syntax: ${conversionError.message}`, 'warning');
     const record = await store.createGame({ name, versionLabel: game.versionLabel, template: templateId }, game.files);
     this._setGame(game, record);
     this.log(`Created "${name}" from the ${template.title}.`, 'success');

@@ -1,8 +1,10 @@
 // Game-explorer level operations on resources: create, import, export, rename, renumber, duplicate, delete.
 
-import { ResourceType, resourceInfo, getPatchFileName, parsePatchFileName } from '../lib/core/resource-types.js';
+import { resourceInfo, getPatchFileName, parsePatchFileName } from '../lib/core/resource-types.js';
 import { makePatchFile, parsePatchFile } from '../lib/core/game.js';
 import { zip } from '../lib/core/zip.js';
+import { suggestNewNumber } from '../lib/project/blank-resources.js';
+import { duplicateResource as duplicateResourceIn, deleteResource as deleteResourceIn, renumberResource as renumberResourceIn } from '../lib/project/resource-ops.js';
 import { workspace } from './workspace.js';
 import { formDialog, confirmDialog, toast } from './dialogs.js';
 import { downloadFile, pickFiles } from './dom.js';
@@ -51,7 +53,7 @@ export async function newResource(type) {
     return null;
   }
   const values = await formDialog(`New ${info.title.toLowerCase()}`, [
-    numberField(game, type, game.nextFreeNumber(type, type === ResourceType.Script ? 1 : 0)),
+    numberField(game, type, suggestNewNumber(game, type)),
     { name: 'name', label: 'Name (optional)', value: '', placeholder: 'Shown in the explorer' },
   ], { okLabel: 'Create', validate: validateNumber(game, type) });
   if (!values) return null;
@@ -148,22 +150,17 @@ export async function duplicateResource(blob) {
   const game = workspace.game;
   const values = await copyTo(blob, `Duplicate ${resourceInfo[blob.type].title.toLowerCase()} ${blob.number}`, 'Duplicate');
   if (!values) return;
-  const name = game.getResourceName(blob.type, blob.number);
-  game.put(blob.type, values.number, blob.data, { name: name ? `${name} copy` : undefined });
-  if (blob.type === ResourceType.Script && game.version.SeparateHeapResources && game.has(ResourceType.Heap, blob.number)) {
-    game.put(ResourceType.Heap, values.number, game.getData(ResourceType.Heap, blob.number));
-  }
+  // Named "<name> copy"; an SCI1.1 script's heap is copied too.
+  duplicateResourceIn(game, blob.type, blob.number, values.number);
 }
 
 export async function renumberResource(blob) {
   const game = workspace.game;
   const values = await copyTo(blob, `Renumber ${resourceInfo[blob.type].title.toLowerCase()} ${blob.number}`, 'Renumber');
   if (!values) return;
-  const name = game.getResourceName(blob.type, blob.number);
-  const data = blob.data;
   workspace.closeResourceTabs(blob.type, blob.number);
-  game.put(blob.type, values.number, data, { name: name ?? undefined });
-  game.remove(blob.type, blob.number);
+  // Shared with the CLI: an SCI1.1 script's heap moves with it.
+  renumberResourceIn(game, blob.type, blob.number, values.number);
 }
 
 export async function deleteResources(blobs) {
@@ -175,9 +172,8 @@ export async function deleteResources(blobs) {
   if (!(await confirmDialog('Delete resource?', `Delete ${what} from the game? This can't be undone.`, { okLabel: 'Delete', danger: true }))) return false;
   for (const blob of blobs) {
     workspace.closeResourceTabs(blob.type, blob.number);
-    game.remove(blob.type, blob.number);
-    // An SCI1.1 script's heap resource is meaningless on its own.
-    if (blob.type === ResourceType.Script && game.version.SeparateHeapResources) game.remove(ResourceType.Heap, blob.number);
+    // An SCI1.1 script's heap resource is meaningless on its own: it goes too.
+    deleteResourceIn(game, blob.type, blob.number);
   }
   workspace.log(`Deleted ${what}.`);
   return true;

@@ -14,6 +14,10 @@ import './commands/index.js';
 
 const PROGRAM = 'sci-companion';
 
+function groupHelp(group, members) {
+  return [`"${group}" commands:`, ...members.map((c) => `  ${c.name.padEnd(24)} ${c.summary}`), '', `Run "${PROGRAM} help ${members[0].name}" (etc.) for the options of one.`].join('\n');
+}
+
 function splitLeadingGlobals(argv) {
   // Global options may come before the command name: `sci-companion --json -g game list`.
   const leading = [];
@@ -66,8 +70,14 @@ export async function main(argv, io = {}) {
       }
       if (topic.length) {
         const found = findCommand(topic);
-        if (!found) throw new UsageError(`Unknown command "${topic.join(' ')}"`);
-        out(`${commandHelp(PROGRAM, found.command)}\n`);
+        if (found) out(`${commandHelp(PROGRAM, found.command)}\n`);
+        else {
+          // A command group such as "message" or "view": list its sub-commands.
+          const prefix = `${topic.join(' ')} `;
+          const members = [...commands.values()].filter((c) => c.name.startsWith(prefix));
+          if (!members.length) throw new UsageError(`Unknown command "${topic.join(' ')}". Run "${PROGRAM} help" for the list.`);
+          out(`${groupHelp(topic.join(' '), members)}\n`);
+        }
       } else {
         out(`${overviewHelp(PROGRAM)}\n`);
       }
@@ -84,6 +94,14 @@ export async function main(argv, io = {}) {
       words.push(token);
     }
     const found = findCommand(words);
+    if (!found && words.length) {
+      // A bare group name ("sci-companion message"): show what's in it.
+      const members = [...commands.values()].filter((c) => c.name.startsWith(`${words[0]} `));
+      if (members.length) {
+        out(`${groupHelp(words[0], members)}\n`);
+        return words.length === 1 ? 0 : 2;
+      }
+    }
     if (!found) {
       const names = [...commands.keys()];
       const guess = names.find((n) => n.startsWith(words[0] ?? '')) ?? null;

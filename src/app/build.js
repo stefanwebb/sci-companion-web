@@ -7,6 +7,7 @@ import { resetLookups, findScriptSource } from './script-project.js';
 import { registerCreateAction } from './resource-actions.js';
 import { ResourceType } from '../lib/core/resource-types.js';
 import { bytesToString, stringToBytes } from '../lib/core/stream.js';
+import { convertNewGameSyntax } from '../lib/project/new-game.js';
 
 const loadCompiler = () => import('../lib/script/compiler/index.js');
 
@@ -104,17 +105,7 @@ export async function compileAllScripts(workspace) {
  * does for new games (the language reference documents Sierra syntax).
  */
 export async function convertNewGame(workspace, game) {
-  const { convertGameToSciSyntax } = await loadCompiler();
-  const result = convertGameToSciSyntax(game, { backup: false });
-  // The SCI1.1 template's SaveRestoreDialog uses a define from game.sh without including it.
-  const path = game.findFile('src/SaveRestoreDialog.sc');
-  if (path) {
-    const text = game.readTextFile(path);
-    if (!/\(include\s+"?game\.sh"?\)/i.test(text)) {
-      game.writeTextFile(path, text.replace(/(\(include\s+"?sci\.sh"?\)[^\n]*\n)/i, '$1(include game.sh)\n'), { silent: true });
-    }
-  }
-  return result;
+  return convertNewGameSyntax(game);
 }
 
 /** "New script" / "New room" flow for the explorer. */
@@ -159,13 +150,8 @@ async function newScript(workspace) {
   // A room's Look description lives in its message resource (SCI1.1).
   if (values.kind === 'room' && game.version.SupportsMessages && !game.has(ResourceType.Message, created.number)) {
     try {
-      const { createMessage, createMessageEntry, writeMessage, readMessage, DEFAULT_MESSAGE_VERSION } = await import('../lib/resources/message.js');
-      const { parseVerbs, getDefaultMessageSource, nameToValue, VERBS_FILE_PATH } = await import('../lib/resources/message-source.js');
-      const existing = game.list(ResourceType.Message)[0];
-      const model = createMessage(existing ? readMessage(existing.data, game.version).version : DEFAULT_MESSAGE_VERSION);
-      const look = nameToValue(getDefaultMessageSource(parseVerbs(game.readTextFile(VERBS_FILE_PATH))), 'V_LOOK') || 1;
-      model.entries.push(createMessageEntry({ noun: 1, verb: look, text: 'This is the room description.' }));
-      game.put(ResourceType.Message, created.number, writeMessage(model, game.version), { name: created.name });
+      const { createRoomMessage } = await import('../lib/script/project-tasks.js');
+      createRoomMessage(game, created.number, created.name);
     } catch (e) {
       workspace.log(`Could not create the room's message resource: ${e.message}`, 'warning');
     }

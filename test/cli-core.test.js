@@ -40,7 +40,7 @@ test('cli: extract and re-import patch files; --replace, --dry-run and --backup'
   const g = tempGame('sci0');
   try {
     const out = join(g.root, 'out');
-    const ex = await runCli(['extract', 'view:0', '--out', out, '-g', g.dir, '--json']);
+    const ex = await runCli(['extract', 'view:0', '--format', 'patch', '--out', out, '-g', g.dir, '--json']);
     assert.equal(ex.code, 0, ex.stdout);
     const patch = join(out, 'view.000');
     assert.ok(existsSync(patch));

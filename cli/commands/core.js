@@ -66,12 +66,13 @@ defineCommand({
   usage: 'info',
   game: 'read',
   examples: ['info -g ~/games/kq4', 'info --json'],
-  async run({ game }) {
+  async run({ game, gameDir }) {
     const counts = {};
     for (const t of game.presentTypes()) counts[resourceInfo[t].id] = game.list(t).length;
     const sources = [...game.files.keys()].filter((p) => /\.sc$/i.test(p)).length;
     const data = {
-      name: game.name,
+      // Original Sierra games have no game.ini: fall back to the folder's name.
+      name: game.ini.get('Game', 'Name') ?? basename(gameDir),
       version: describeVersion(game.version),
       language: game.ini.get('Game', 'Language', null),
       resources: game.resources.length,
@@ -170,10 +171,12 @@ defineCommand({
       default: Boolean(c.isDefault),
       options: Object.fromEntries(Object.entries(c.options ?? {}).map(([k, v]) => [k, { type: v.type, description: v.description, default: v.default, choices: v.choices }])),
     });
+    // The generic json format only applies to types with a model codec.
+    const applies = (t) => (c) => c.format !== 'json' || Boolean(getModelCodec(t));
     const data = types.map((t) => ({
       type: resourceInfo[t].id,
-      export: listExporters(t).map(describe),
-      import: listImporters(t).map(describe),
+      export: listExporters(t).filter(applies(t)).map(describe),
+      import: listImporters(t).filter(applies(t)).map(describe),
       json: Boolean(getModelCodec(t)),
     }));
     const text = data.map((d) => {
