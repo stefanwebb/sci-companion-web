@@ -62,3 +62,24 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
 - Keyboard accessible: real `<button>`s, labels on inputs, visible focus. Pointer gestures use Pointer Events.
 - The dev server (`npm run dev`, http://localhost:1984) live-reloads. The open game is kept in the URL hash
   (`#game=<id>`), so each browser tab can work on its own game.
+
+## CLI (`cli/`) and converters (`src/lib/convert/`)
+
+- `node cli/sci.js <command>` (also `npm run sci -- …` and the `sci-companion` bin). Every function of the app is
+  meant to be usable headless. Game folder: `--game DIR` / `-g`, else `$SCI_GAME`, else cwd.
+- Commands register with `defineCommand()` (`cli/registry.js` documents the spec) in one module per group under
+  `cli/commands/`. `game: 'read' | 'write' | 'none'`: for `write`, main.js saves the game's pending changes after
+  `run()` (atomic writes, `--dry-run`, `--backup`). Never write game files yourself; mutate the `Game`.
+- `run(ctx)` returns `{ data, text?, ok? }`: `data` must be JSON-serializable (it is the `--json` output), `text` the
+  human rendering. `ok: false` → exit code 1. Throw `CliError` / `UsageError` (`cli/errors.js`) with actionable
+  messages; usage errors exit 2. Progress goes to `ctx.log()` (stderr). Never print to stdout directly, except
+  binary `--stdout` output.
+- Resource selectors (`cli/selectors.js`): `view:0`, `view:0-10`, `view`, `view:*`, `script:Main`, `view.000`,
+  `0.v56`, `all`.
+- Format conversion lives in `src/lib/convert/` (pure, no node:fs, so the app can use it too): `registerExporter`,
+  `registerImporter`, `registerModelCodec` (gives the generic `json` format). `extract` / `import` / `formats`
+  are driven entirely by that registry; converter options declared there become command-line options.
+- Images: `src/lib/image/png.js` and `tiff.js` encode/decode PNG and TIFF without a canvas (indexed images keep
+  palette indices: use them for lossless exports).
+- CLI tests: `test/cli-*.test.js` with `tempGame()` / `runCli()` from `test/cli-helpers.js`. Never run a writing
+  command against `vendor/` — always on a temp copy.

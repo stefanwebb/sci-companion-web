@@ -13,9 +13,13 @@
     "build": "greenwood build",
     "serve": "greenwood serve",
     "test": "node --test test/",
-    "templates": "node scripts/build-templates.mjs"
+    "templates": "node scripts/build-templates.mjs",
+    "sci": "node cli/sci.js"
   },
   "devDependencies": {
     "@greenwood/cli": "^0.34.0"
+  },
+  "bin": {
+    "sci-companion": "cli/sci.js"
   }
 }
