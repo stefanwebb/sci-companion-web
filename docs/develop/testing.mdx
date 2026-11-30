@@ -1,0 +1,27 @@
+---
+title: "Testing"
+description: "Unit tests under node --test, opt-in checks against real games, and CLI tests."
+icon: "flask"
+---
+
+```sh
+npm test         # node --test test/, no browser needed
+```
+
+All of `src/lib/` runs under Node, so the tests exercise the real codecs, compiler and converters. They need only the two template games in `vendor/`; `test/helpers.js` loads them with `loadTemplateGame('sci0')` or `loadTemplateGame('sci11')`.
+
+## Testing against real games
+
+Many suites have extra, opt-in checks that run over any SCI games you have, and skip otherwise:
+
+```sh
+SCI_TEST_GAMES=/path/to/folder-of-game-folders npm test
+```
+
+## Command-line tests
+
+CLI tests are in `test/cli-*.test.js` and use `tempGame()` and `runCli()` from `test/cli-helpers.js`. Never run a writing command against `vendor/`: always work on a temporary copy.
+
+## Generated files
+
+`test/skill-reference.test.js` checks that the generated command and format references (in the Claude Code skill and in `docs/cli/`) match the CLI. Run `node scripts/gen-skill-reference.mjs` after changing a command.

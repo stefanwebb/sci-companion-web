@@ -1,0 +1,99 @@
+---
+title: "Common tasks"
+description: "Recipes for inspecting, extracting, importing, editing text and scripts, and managing projects from the terminal."
+icon: "list-check"
+---
+
+The examples use `GAME` for the game folder.
+
+## Inspect
+
+```sh
+node cli/sci.js info -g "$GAME"                    # name, engine version, counts, detected traits
+node cli/sci.js list view pic -g "$GAME" --json    # resources with names, sizes, compression, file
+node cli/sci.js view info view:0 -g "$GAME"        # also: pic info / pic commands / font info / sound info …
+```
+
+Original Sierra games have no names, no `game.ini` and no source: resources are just numbers. To tell views apart, render previews you can look at:
+
+```sh
+node cli/sci.js extract view --format png --scale 3 --no-transparent -o /tmp/preview -g "$GAME"
+```
+
+## Extract and convert
+
+```sh
+node cli/sci.js extract all --format patch -o patches -g "$GAME"               # everything as patch files
+node cli/sci.js extract view -o sprites -g "$GAME"                              # every view as a PNG sheet
+node cli/sci.js extract view:0 --layout cels -o cels -g "$GAME"                # one PNG per cel
+node cli/sci.js extract pic:100 --format tiff --screen all -o pics -g "$GAME"  # visual/priority/control
+node cli/sci.js extract sound -o music -g "$GAME"                               # MIDI (choose --device gm|mt32|adlib…)
+node cli/sci.js audio extract -o wav -g "$GAME"                                 # SCI1.1 speech and sound effects
+node cli/sci.js extract text:10 --format txt --stdout -g "$GAME"                # one file straight to stdout
+```
+
+## Import and replace
+
+```sh
+node cli/sci.js import view.012 -g "$GAME"                                  # patch file: number from its name
+node cli/sci.js import hero.png --as view:20 --name Hero -g "$GAME"        # new view from an image
+node cli/sci.js import cels/* --together --as view:0 --replace -g "$GAME" # put edited cels back
+node cli/sci.js import room.png --as pic:5 --replace -g "$GAME"            # VGA background / EGA vectors
+node cli/sci.js import theme.mid --as sound:10 --replace -g "$GAME"
+```
+
+## Text, messages and vocabulary
+
+What the player reads is in text and message resources, not in files, so find it with `find "…" --resources` (plain `find` searches source files only).
+
+```sh
+node cli/sci.js find "credits" --resources -g "$GAME"            # which text/message holds a phrase
+node cli/sci.js text show text:10 -g "$GAME"                     # strings with their indices
+node cli/sci.js text set text:10 2 "You see a tree." -g "$GAME"
+node cli/sci.js message list message:110 -g "$GAME"               # entries with noun/verb/case/talker names
+node cli/sci.js message define message:110 --noun TREE -g "$GAME" # names must exist before they're used
+node cli/sci.js message add message:110 --noun TREE --verb LOOK --text "A tall oak." -g "$GAME"
+node cli/sci.js vocab lookup tree -g "$GAME"                      # words are unique: check first
+node cli/sci.js vocab add gizmo widget --class Noun -g "$GAME"
+node cli/sci.js said check "look/tree" -g "$GAME"
+```
+
+Messages exist only in SCI1.1 games; the parser vocabulary (`vocab`, `said`) only matters for SCI0 and SCI01 games with a text parser. `message define` adds noun and case names to `msg/N.shm` (and verbs and talkers to `Verbs.sh` and `Talkers.sh`), the headers scripts include. `--text` values interpret `\n`, `\r` and `\t` escapes; add `--raw` to store backslashes literally.
+
+A new message only appears in the game once a script uses its noun. In an SCI1.1 room that means a `Feature` in the room's script (with `(use Feature)` at the top), initialised in the room's `init` method:
+
+```lisp
+(instance fountain of Feature
+	(properties
+		noun N_FOUNTAIN
+		x 230 y 120                ; the point the player walks to / faces
+		nsLeft 200 nsTop 80 nsRight 260 nsBottom 120   ; clickable rectangle
+	)
+)
+```
+
+In SCI0 parser games the equivalent is a `(Said 'look/fountain')` test in the room's `handleEvent`, which needs the word in the vocabulary.
+
+## Scripts
+
+```sh
+node cli/sci.js disasm 0 -g "$GAME"                     # disassembly of script 0
+node cli/sci.js decompile --all -g "$GAME"              # write src/*.sc + .sco for scripts without source
+node cli/sci.js compile -g "$GAME" --json               # compile everything; errors as {file,line,col,message}
+node cli/sci.js compile src/rm001.sc -g "$GAME"         # one script
+node cli/sci.js new-script --kind room --number 2 --name Garden --picture 2 -g "$GAME"
+node cli/sci.js find gEgo --whole-word -g "$GAME"
+```
+
+A typical script edit: find the source (`find`, `outline`), edit the `.sc` file, then `compile` that file and fix any reported errors until it exits 0. A failed compile changes nothing in the game.
+
+## Projects
+
+```sh
+node cli/sci.js new-game ~/games/mygame --template sci0 --name "My Game"   # or --template sci11 (VGA)
+node cli/sci.js name "Fountain Quest" -g "$GAME"      # the game's name (game.ini); ini get/set for other keys
+node cli/sci.js rename view:20 Hero -g "$GAME"         # also: delete, renumber, duplicate, new TYPE
+node cli/sci.js rebuild -g "$GAME"                     # compact the resource packages
+node cli/sci.js zip mygame.zip -g "$GAME"
+node cli/sci.js validate -g "$GAME"                    # decode every resource and report damage
+```

@@ -1,0 +1,23 @@
+---
+title: "Claude Code skill"
+description: "The repository's Claude Code skill teaches Claude to operate SCI games through the command line."
+icon: "robot"
+---
+
+The repository includes a [Claude Code](https://claude.com/claude-code) skill in `.claude/skills/sci-companion/`. Open the repository in Claude Code and ask for things like "extract all the sprites from this game" or "change the text when the player looks at the tree": the skill teaches Claude to use the command line for them, instead of writing its own parsers for SCI formats.
+
+What it contains:
+
+- `SKILL.md`: the ground rules (game folder, `--json`, `--dry-run` and `--backup`, validation), resource selectors, formats, common tasks and pitfalls. The [command line pages](/cli/overview) of this site are written from it.
+- `references/commands.md` and `references/formats.md`: every command and format, generated from the CLI.
+
+## Keeping it in sync
+
+The command and format references, here and in the skill, are generated from the CLI's own catalog (`help --json` and `formats --json`):
+
+```sh
+node scripts/gen-skill-reference.mjs           # rewrite the skill's references and docs/cli/{commands,formats}.mdx
+node scripts/gen-skill-reference.mjs --check   # exit 1 if they are out of date
+```
+
+`test/skill-reference.test.js` fails when a command or option changed without regenerating them, and checks that every command `SKILL.md` uses exists. After changing a workflow, update the examples in `SKILL.md` too.

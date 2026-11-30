@@ -1,0 +1,33 @@
+---
+title: "Editors"
+description: "One editor per resource type: views, pics, scripts, text, messages, vocabulary, sound, fonts, cursors and palettes."
+icon: "pen-ruler"
+---
+
+<AccordionGroup>
+  <Accordion title="Views" icon="person-walking">
+    Sprites and animations: loops of cels. Pixel tools, palette, mirrored loops, cel placement, transforms and an animation preview. Images and sprite sheets can be imported with colour matching, quantization or dithering to the game's palette, and views export as PNG sheets or animated GIFs.
+  </Accordion>
+  <Accordion title="Pics" icon="image">
+    Backgrounds. SCI0 pics are drawings made of commands (lines, fills, pen strokes) on three screens: **visual** (what you see), **priority** (depth) and **control** (walkable areas and triggers). Scrub through the commands with the slider or the command list, draw with the line, pen, fill and ellipse tools, drag points to adjust, and test with the **fake ego**. EGA pics paint with dither palettes of colour pairs. VGA pics add a background image and palette, and SCI1.1 adds polygons.
+  </Accordion>
+  <Accordion title="Scripts" icon="code">
+    Game logic in SCI Script. See [Scripts](/app/scripts).
+  </Accordion>
+  <Accordion title="Texts and messages" icon="message">
+    Strings shown by the game. SCI1.1 messages are keyed by noun, verb, case and sequence, with the names kept in header files that scripts include.
+  </Accordion>
+  <Accordion title="Vocabulary" icon="spell-check">
+    The words the SCI0 text parser understands, grouped into synonyms with word classes.
+  </Accordion>
+  <Accordion title="Sounds and audio" icon="music">
+    MIDI-style music in a piano-roll view, with per-device channels, cues and loop points. Preview through the built-in synthesizer or a Web MIDI device, and import and export Standard MIDI files. Digital audio clips can be played, exported and replaced from WAV files.
+  </Accordion>
+  <Accordion title="Fonts, cursors and palettes" icon="font">
+    Bitmap fonts with a text preview (and a font generated from a system font), mouse cursors with hot spots, and 256-colour palettes.
+  </Accordion>
+</AccordionGroup>
+
+Resource types without a dedicated editor open as a hex view. Any resource can be exported as a patch file (`view.012`, `12.v56`…) and imported into another game.
+
+Every editor has undo and redo (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>), and shows its own tool shortcuts in the button tooltips.

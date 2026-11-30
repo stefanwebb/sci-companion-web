@@ -1,0 +1,26 @@
+---
+title: "Scripts"
+description: "Edit, compile, disassemble and decompile SCI Script."
+icon: "code"
+---
+
+Scripts are written in SCI Script, a Lisp-like object-oriented language. Sources live in `src/*.sc`, with shared definitions in `*.sh` headers.
+
+- **Compile** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>B</kbd>) builds the script you are editing and reports errors in the Output pane; click an error to jump to it.
+- **Compile all** rebuilds every script, in dependency order.
+- **Disassembly** shows the compiled byte code next to the source.
+- Scripts without source (as in original Sierra games) open as a disassembly, and can be **decompiled** back to source.
+
+The compiler accepts both the Sierra syntax and the older SCI Studio syntax. New games from the templates use the Sierra syntax; Studio-syntax projects can be converted (`convert-syntax` on the [command line](/cli/commands)).
+
+The language itself is described in the original [SCI Companion documentation](https://scicompanion.com/Documentation/index.html), which applies here too.
+
+```lisp
+(instance fountain of Feature
+	(properties
+		noun N_FOUNTAIN
+		x 230 y 120
+		nsLeft 200 nsTop 80 nsRight 260 nsBottom 120
+	)
+)
+```

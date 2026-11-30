@@ -1,0 +1,34 @@
+---
+title: "Code conventions"
+description: "Language, data, error handling, UI and CLI conventions for contributors."
+icon: "scale-balanced"
+---
+
+## Language and data
+
+- ES modules, 2-space indent, single quotes, semicolons, JSDoc for public APIs. No TypeScript, no frameworks, no build-time dependencies beyond Greenwood.
+- Relative imports with explicit `.js` extensions.
+- Binary data is `Uint8Array`; use `ByteReader` and `ByteWriter` from `core/stream.js` (little-endian helpers).
+- SCI strings are single-byte: bytes map 1:1 to JavaScript code units (`bytesToString`, `stringToBytes`), never UTF-8.
+- Pixel buffers are top-down, row-major `Uint8Array`s of palette indices unless stated otherwise.
+- Reading must tolerate slightly corrupt data; writing must round-trip.
+- Throw `Error` with a message a user can act on; never `console.log` in library code.
+- Every library module gets a `test/<name>.test.js`.
+
+## UI
+
+- Custom elements in the light DOM (no shadow roots), styled by global CSS using native nesting, `light-dark()` and the tokens in `src/styles/theme.css`. Shared control classes (`.btn`, `.toolbar`, `.badge`, `table.grid`, `dialog.dialog`, `.menu`, `.empty-state`) are in `controls.css`.
+- Never hard-code colours outside the token set (pixel-art colours excepted). Both light and dark themes must work.
+- Build DOM with `h()`, `fill()`, `button()` and `icon()` from `src/app/dom.js`, and dialogs, toasts and menus from `src/app/dialogs.js`. No `alert()` or `confirm()`.
+- URLs of the app's own files go through `appUrl()` from `src/app/dom.js`, so the site works from a sub-path (see [Deploying](/develop/deploying)).
+- Keyboard accessible: real `<button>`s, labels on inputs, visible focus. Pointer gestures use Pointer Events.
+- Shared widgets: `sc-pixel-canvas` (a zoomable indexed-image surface that reports pointer events in image pixels), `sc-palette-picker` and `sc-code-editor`. Read their header comments before using them.
+
+## Command line
+
+- `run(ctx)` returns JSON-serializable `data`; progress goes to `ctx.log()` (stderr). Never print to stdout directly, except binary `--stdout` output.
+- Throw `CliError` or `UsageError` (`cli/errors.js`) with actionable messages; usage errors exit 2.
+- Never write game files yourself; mutate the `Game` and let `main.js` save it.
+- After changing commands, options or formats, run `node scripts/gen-skill-reference.mjs` (the tests fail otherwise).
+
+`CLAUDE.md` in the repository root has the full list, written for AI agents working on the code.

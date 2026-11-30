@@ -1,0 +1,73 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "SCI Companion for the web",
+  "description": "A browser IDE for Sierra SCI0 to SCI1.1 adventure games, with a headless command line for scripts and AI agents.",
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/favicon.svg",
+    "dark": "/favicon.svg"
+  },
+  "colors": {
+    "primary": "#0000AA",
+    "light": "#5555FF",
+    "dark": "#0000AA"
+  },
+  "navigation": {
+    "pages": [
+      "index",
+      "quickstart",
+      {
+        "group": "Using the app",
+        "icon": "window-maximize",
+        "pages": [
+          "app/games",
+          "app/saving",
+          "app/editors",
+          "app/scripts",
+          "app/shortcuts"
+        ]
+      },
+      {
+        "group": "Command line",
+        "icon": "terminal",
+        "pages": [
+          "cli/overview",
+          "cli/tasks",
+          "cli/pitfalls",
+          "cli/claude-code",
+          "cli/commands",
+          "cli/formats"
+        ]
+      },
+      {
+        "group": "Development",
+        "icon": "code",
+        "pages": [
+          "develop/architecture",
+          "develop/conventions",
+          "develop/testing",
+          "develop/deploying"
+        ]
+      },
+      "about"
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Open the app",
+        "href": "https://stefanwebb.github.io/sci-companion-web/"
+      }
+    ],
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/stefanwebb/sci-companion-web"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/stefanwebb/sci-companion-web"
+    }
+  }
+}

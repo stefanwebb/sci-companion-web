@@ -1,0 +1,43 @@
+---
+title: "SCI Companion for the web"
+description: "An IDE for the games made with Sierra's Creative Interpreter, SCI0 to SCI1.1, that runs entirely in your browser."
+icon: "house"
+---
+
+SCI Companion for the web is a browser reimplementation of Phil Fortier's [SCI Companion](https://scicompanion.com/) ([source](https://github.com/icefallgames/SCICompanion)), the IDE for games built on Sierra's Creative Interpreter: the engine behind King's Quest IV, Space Quest III, Quest for Glory and many others, from **SCI0** (1988) through **SCI1.1** (1993).
+
+Everything runs locally. Game files are never uploaded anywhere: they are read in the browser, kept in its storage, and written back to a folder on your disk or downloaded as a zip.
+
+<CardGroup cols={2}>
+  <Card title="Open the app" icon="play" href="https://stefanwebb.github.io/sci-companion-web/">
+    Start a game from a template or open one of your own.
+  </Card>
+  <Card title="Run it locally" icon="rocket" href="/quickstart">
+    Install, develop, build and serve the static site.
+  </Card>
+  <Card title="Use the editors" icon="pen-ruler" href="/app/editors">
+    Views, pics, scripts, text, sound, fonts and more.
+  </Card>
+  <Card title="Command line" icon="terminal" href="/cli/overview">
+    Every function of the app from the terminal, for scripts and AI agents.
+  </Card>
+</CardGroup>
+
+## What it does
+
+| Area | Features |
+| --- | --- |
+| Games | Create from the SCI0 (EGA, parser) or SCI1.1 (VGA, point-and-click) template; open a game folder or zip (also by drag and drop); automatic engine detection; games are kept in IndexedDB; write back to the folder (Chromium) or export a zip |
+| Explorer | Every resource by type with thumbnails; create, import and export patch files, rename, renumber, duplicate, delete; find in files; compact resource packages |
+| Views | Loops and cels, pixel tools, mirrors, placement, transforms, animation preview, image and sprite-sheet import with palette matching, quantization and dithering, PNG and GIF export |
+| Pics | Command-list editing with instant scrubbing, visual, priority and control screens, line, pen, fill and ellipse tools, point editing, EGA dither palettes, VGA background import, priority bands, fake ego, SCI1.1 polygons |
+| Scripts | Syntax-highlighted source editor, compiler for SCI Script (Sierra and SCI Studio syntax), disassembler, decompiler |
+| Text | Text resources, SCI1.1 messages with noun, case, verb and talker headers, parser vocabulary |
+| Sound | Piano-roll view, per-device channels, cues and loop points, built-in synthesizer or Web MIDI output, MIDI import and export, digital audio clips (WAV import and export) |
+| Other | Fonts (including generating one from a system font), cursors, palettes, selector, kernel and class tables, hex view for everything else |
+
+Not included: launching the game from the IDE (use [ScummVM](https://www.scummvm.org/) or DOSBox on the saved folder), the interactive debugger, lip-sync generation, and SCI2 (32-bit) games.
+
+## How it is built
+
+Plain web standards and no runtime dependencies: custom elements, ES modules, Canvas, Web Audio, IndexedDB, the File System Access API and the CSS Custom Highlight API, built into a static site with [Greenwood](https://greenwoodjs.dev/). All the file-format logic is pure JavaScript that also runs under Node, which is what the [command line](/cli/overview) is built on.

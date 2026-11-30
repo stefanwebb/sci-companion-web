@@ -1,0 +1,54 @@
+---
+title: "Quickstart"
+description: "Run SCI Companion for the web locally, build the static site, and try the command line."
+icon: "rocket"
+---
+
+<Note>
+  Requires [Node.js](https://nodejs.org/) 22.18 or newer. Greenwood is the only dependency, and it is only needed to develop and build the site.
+</Note>
+
+<Steps>
+  <Step title="Install">
+    ```sh
+    git clone https://github.com/stefanwebb/sci-companion-web.git
+    cd sci-companion-web
+    npm install
+    ```
+  </Step>
+  <Step title="Develop">
+    ```sh
+    npm run dev      # http://localhost:1984 with live reload
+    ```
+    The open game is kept in the URL hash (`#game=…`), so each browser tab can work on its own game.
+  </Step>
+  <Step title="Build and serve">
+    ```sh
+    npm run build    # static site in public/
+    npm run serve    # serve the production build on http://localhost:8080
+    ```
+    `public/` is a plain static site: copy it to any web server. See [Deploying](/develop/deploying) for GitHub Pages and other sub-paths.
+  </Step>
+  <Step title="Test">
+    ```sh
+    npm test         # unit tests (node --test), no browser needed
+    ```
+  </Step>
+</Steps>
+
+## Try the command line
+
+The same logic runs headless from the repository root, with no build step:
+
+```sh
+node cli/sci.js help                                    # all commands (also: npm run sci -- help)
+node cli/sci.js info -g ~/games/kq4                     # engine version, resource counts
+node cli/sci.js extract view -o sprites -g ~/games/kq4  # every view as a lossless PNG sheet
+node cli/sci.js new-game mygame --template sci11 --name "My Game"
+```
+
+Read [the command line overview](/cli/overview) next.
+
+## Browser support
+
+The app is written for current browsers. Writing changes straight back to a folder on disk uses the File System Access API, which only Chromium-based browsers (Chrome, Edge, Brave, Arc) have. In other browsers, open games from a zip or by dropping a folder, and export the game as a zip to save it outside the browser.

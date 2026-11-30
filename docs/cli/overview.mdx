@@ -1,0 +1,73 @@
+---
+title: "Command line"
+description: "Every function of the app from the terminal: inspect, extract, convert, edit and build SCI games headlessly."
+icon: "terminal"
+---
+
+`cli/sci.js` exposes every function of the app as commands, for scripting and for AI agents such as Claude Code. It handles every engine variant (SCI0, SCI01, SCI1, SCI1.1) and the compression schemes, and writes games back safely.
+
+```sh
+node cli/sci.js <command> [arguments] [options]      # or: npm run sci -- <command> …
+```
+
+Run it from the repository root (Node 22.18+, no install or build step), or give the absolute path to `cli/sci.js`. The package also declares a `sci-companion` bin. `node cli/sci.js help` lists all commands, and `help <command>` gives exact options and examples (`help message` lists a group's sub-commands, `help message set` shows one). The [command reference](/cli/commands) is generated from the same help.
+
+## Ground rules
+
+<AccordionGroup>
+  <Accordion title="Point at the game folder" icon="folder-open">
+    Pass `-g DIR` (the folder that holds `resource.map`), or set `SCI_GAME=DIR` once for a series of commands. Without either, the current directory is used.
+  </Accordion>
+  <Accordion title="Use --json when a program reads the result" icon="brackets-curly">
+    stdout is then exactly one JSON document: `{"ok": true, "command": …, "data": …}` or `{"ok": false, "command": …, "error": {"code", "message"}}`. Commands that change the game also report `"changes": {"written": [...], "deleted": [...]}`. `data` is command-specific: `extract` gives `data.files[]` and `data.failed[]`, `compile` gives `data.errors[]` with file, line, column and message.
+
+    Exit codes: 0 ok, 1 failure (including compile errors and refused edits), 2 usage error. Progress and warnings go to stderr; `-q` silences them.
+  </Accordion>
+  <Accordion title="Changes are made in place, safely" icon="shield-halved">
+    Commands that change a game modify its files in place. Preview with `--dry-run` (it reports the files that would change), or add `--backup` to copy the originals to `<game>/.sci-backup/<time>/` first. Existing resources are only overwritten with `--replace` (import) or an explicit edit command, so a failed import never clobbers anything. Writes are atomic.
+  </Accordion>
+  <Accordion title="Validate after a batch of edits" icon="circle-check">
+    `node cli/sci.js validate -g DIR` decodes every resource and reports damage.
+  </Accordion>
+</AccordionGroup>
+
+## Resource selectors
+
+Selectors name what to act on, and several can be given:
+
+| Selector | Means |
+| --- | --- |
+| `view:0` | one resource |
+| `view:0-99` | a range |
+| `view`, `view:*` | every resource of a type |
+| `script:Main` | by the name in `game.ini` |
+| `view.000`, `0.v56` | patch-file names |
+| `all` | everything |
+
+Types: view, pic, script, text, sound, memory, vocab, font, cursor, patch, bitmap, palette, cda, audio, sync, message, map, heap.
+
+## Formats
+
+`extract` and `import` convert through a registry of formats per resource type. `formats [TYPE]` lists them with their options; the [formats reference](/cli/formats) has the full tables.
+
+| Type | Export (default first) | Import |
+| --- | --- | --- |
+| view | png, tiff, gif, json, patch, raw | png, tiff, gif, json, patch |
+| pic | png, tiff, commands (text), json | png, tiff, json, patch |
+| font, cursor, palette | png (plus pal and gpl for palettes), json | the same |
+| sound | mid, wav (embedded sample), json | mid, json |
+| text | txt, json | txt, json |
+| message | tsv (SV.exe compatible), json | tsv, json |
+| vocab | txt, json (parser vocab 000/900); 996/997/999 listings | txt, json |
+| script | asm (disassembly), sc (decompiled), summary (JSON) | none (compile sources instead) |
+| everything | patch, raw | patch, raw |
+
+Format options are plain options: `extract pic:100 --format tiff --screen all --aspect`.
+
+**Images are lossless.** Exported PNG, TIFF and GIF files are palette-indexed and carry a JSON description (cel placement, loop layout, hot spot…) in their metadata. Importing such a file restores the exact pixel indices with no colour matching, so a sprite edited in an image editor that keeps the palette (indexed mode) goes back exactly. Truecolour images are colour-matched or quantized instead (`--palette`, `--dither`).
+
+**The JSON round trip** makes any structural edit that has no dedicated command: `extract X --format json -o tmp`, edit the JSON, then `import tmp/<file>.json --as X --replace`. Binary fields appear as `{"$typed": "Uint8Array", "base64": …}`.
+
+## Output file names
+
+`extract` names files `<type>.<NNN>[.<part>].<ext>` (`view.000.png`, `pic.100.visual.tiff`), and `import` understands those names, so a folder of exports can be imported back without `--as`. `--stdout` writes a single output file to stdout; with `--json` the content is embedded (text, or base64 for binary).

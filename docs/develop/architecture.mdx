@@ -1,0 +1,51 @@
+---
+title: "Architecture"
+description: "How the code is laid out: pure format logic shared by the app and the command line, custom elements for the UI, and generated template packs."
+icon: "sitemap"
+---
+
+## Project layout
+
+```
+src/
+  pages/, layouts/      Greenwood pages (the app, the help page) and the shared HTML shell
+  components/           custom elements: shell, explorer, shared widgets, one editor per resource type
+  app/                  browser glue: workspace state, IndexedDB store, file access, dialogs, registrations
+  lib/                  pure logic with no DOM, usable from Node
+    core/               byte streams, engine version model + detection, resource maps/packages, codecs, zip
+    resources/          one codec per resource format (view, pic, font, cursor, palette, text, message, …)
+    script/             parser, compiler, compiled-script reader, disassembler, decompiler, .sco files
+    audio/              MIDI and WAV files, synthesizer, sound player
+    convert/            export and import formats, shared by the app and the CLI
+    image/              PNG, TIFF and GIF encoders and decoders, no canvas needed
+    project/            game management: new game from template, delete/duplicate/renumber rules, zip, audio clips
+  styles/               global CSS (design tokens, controls, per-editor sheets)
+  assets/templates/     generated packs (zips as base64 JSON) of the template games, samples and headers
+vendor/scicompanion/    files copied from the original distribution
+test/                   node:test suites
+cli/                    the command-line interface (sci.js, one module per command group in commands/)
+docs/                   this documentation site (Mintlify)
+.claude/skills/         the Claude Code skill for the CLI
+scripts/                build-templates.mjs (repacks vendor/), gen-skill-reference.mjs
+```
+
+## One core, two front ends
+
+Everything that understands SCI files is in `src/lib/`, which has no DOM and imports cleanly in Node. The browser app (`src/components/`, `src/app/`) and the command line (`cli/`) both call it, and shared game-management logic lives in `src/lib/project/` so neither re-implements it.
+
+- **The `Game`** (`core/game.js`) is a virtual game folder: resource maps and packages, patch files, sources and `game.ini`. The app keeps it in IndexedDB and writes it back to a folder or a zip; the CLI reads and writes a real folder.
+- **The version model** (`core/version.js`, mirroring SCI Companion's `SCIVersion`) is a bag of traits detected from the files. Code branches on a specific trait (`version.ViewFormat`), never on a game's name.
+- **Resource codecs** all have one shape: `readX(bytes, version)` returns a plain model object, and `writeX(model, version)` returns a `Uint8Array`. Models are plain data so they can be structured-cloned for undo.
+- **Converters** (`src/lib/convert/`) register exporters, importers and model codecs (`registerExporter`, `registerImporter`, `registerModelCodec`). The CLI's `extract`, `import` and `formats` commands are driven entirely by that registry, and options declared there become command-line options.
+
+## The app
+
+The UI is custom elements in the light DOM, styled by global CSS. Each resource editor extends `ResourceEditor` (`src/components/editors/base.js`) and implements `decode`, `encode`, `build` and `refresh`; changes go through `this.mutate(…)`, which gives undo, redo, dirty state and Save for free. Editors register in `src/app/register-editors.js`, with optional explorer thumbnails and "new resource" factories.
+
+## The command line
+
+Commands register with `defineCommand()` (`cli/registry.js` documents the spec), one module per group in `cli/commands/`. A command declares whether it reads or writes the game; for writes, `cli/main.js` saves the game's pending changes after the command runs, with atomic writes, `--dry-run` and `--backup`. `run(ctx)` returns `{ data, text?, ok? }`: `data` is the `--json` output and `text` the human rendering.
+
+## Template games
+
+`vendor/scicompanion/` holds the template games, samples and compiler headers from the SCI Companion distribution. `npm run templates` repacks them into `src/assets/templates/*.json` (zips wrapped in JSON as base64, so any static server serves them), which the app fetches when you start a new game.

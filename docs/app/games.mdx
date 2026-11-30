@@ -1,0 +1,33 @@
+---
+title: "Games"
+description: "Start a game from a template, open an existing one, and find your way around."
+icon: "gamepad"
+---
+
+## Start a new game
+
+Pick one of the template games on the start screen. A template is a small, complete game you can build on.
+
+<CardGroup cols={2}>
+  <Card title="SCI0 template" icon="display">
+    A 16-colour EGA game with vector backgrounds, MIDI sound and a text parser.
+  </Card>
+  <Card title="SCI1.1 template" icon="image">
+    A 256-colour VGA point-and-click game with messages and digital audio.
+  </Card>
+</CardGroup>
+
+## Open an existing game
+
+Choose **Open folder** and select the folder that contains `resource.map`, or drop the folder (or a zip of it) anywhere on the page. The engine version is detected from the files. Games from SCI0 (1988) through SCI1.1 (1993) are supported; 32-bit SCI2 games are not.
+
+Games you open are kept in the browser's storage and listed under **Recent games** on the start screen.
+
+## Find your way around
+
+- The **Game explorer** tab lists every resource by type, with thumbnails. Double-click a resource to open it in an editor tab.
+- **Source files** lists the script sources and headers in the game's `src` folder.
+- The menu button at the top right has game-wide commands such as **Find in files** and **Compile all**.
+- Resources can be created, imported and exported as patch files (`view.012`, `12.v56`…), renamed, renumbered, duplicated and deleted from the explorer.
+
+The open game is kept in the URL (`#game=…`), so each browser tab can work on its own game.

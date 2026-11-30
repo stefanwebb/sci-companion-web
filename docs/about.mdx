@@ -1,0 +1,24 @@
+---
+title: "About"
+description: "Licence, credits, and how this differs from the desktop SCI Companion."
+icon: "circle-info"
+---
+
+## Licence and credits
+
+SCI Companion is © Philip Fortier and contributors, licensed under the GNU General Public License, version 2 or later. This project is an independent reimplementation that ports its algorithms and file-format knowledge to JavaScript, and is distributed under the same terms (GPL-2.0-or-later). The decompression code descends, via SCI Companion, from FreeSCI and ScummVM.
+
+`vendor/scicompanion/` contains files from the SCI Companion distribution: the template games (originally by Brian Provinciano and Phil Fortier), sample resources and compiler header files. The template game folders include Sierra's interpreter and driver binaries exactly as SCI Companion ships them.
+
+## Differences from the desktop application
+
+- Games run in [ScummVM](https://www.scummvm.org/) or DOSBox instead of being launched from the IDE.
+- There is no interactive debugger.
+- Lip-sync generation from recorded speech is not included.
+- SCI2 (32-bit) games are not supported.
+- Everything the app does is also available from a [command line](/cli/overview), which the desktop application does not have.
+
+## Further reading
+
+- [SCI Companion](https://scicompanion.com/) and its [documentation](https://scicompanion.com/Documentation/index.html), including the SCI Script language.
+- [The original source](https://github.com/icefallgames/SCICompanion).

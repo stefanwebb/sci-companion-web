@@ -1,0 +1,32 @@
+---
+title: "Things that trip people up"
+description: "Engine differences, template names, MIDI devices, original Sierra games and other surprises."
+icon: "triangle-exclamation"
+---
+
+<AccordionGroup>
+  <Accordion title="Engine differences">
+    `info` shows the version (for example "SCI0 EGA" or "SCI1.1 VGA"). EGA games have 16 fixed colours and vector pics; VGA games have palettes and bitmap backgrounds; digital audio (`audio …`) and messages exist only in SCI1.1. Commands refuse what doesn't apply, with a message saying why.
+  </Accordion>
+  <Accordion title="Renaming a game made from a template">
+    `name` changes `game.ini`, but the title the player sees is in the template's strings ("Your game name", "Template Game", "The Subtitle"). Find them with `find "Template Game" --resources` (usually message 0 in SCI1.1, text resources in SCI0) and update those too.
+  </Accordion>
+  <Accordion title="Blank priority and control screens">
+    These are normal for title and cutscene pics: only rooms the player walks in draw them. `pic info` shows the command counts per screen. A "missing Set Palette command" warning on original SCI0 pics is harmless.
+  </Accordion>
+  <Accordion title="MIDI devices">
+    Sounds hold separate channel sets per sound device. MIDI export picks General MIDI, else MT-32, else AdLib. SCI0 sounds have no General MIDI part, so you get MT-32 program numbers, which play the wrong instruments on a GM synth. `sound info` lists the devices; pass `--device gm|mt32|adlib|pcspeaker|tandy`.
+  </Accordion>
+  <Accordion title="Original Sierra games">
+    They have no `game.ini` and no source. Decompiled source of a demo may not recompile when the demo lacks the selector-name vocabulary (you will see names like `sel_58`); that is a property of the data.
+  </Accordion>
+  <Accordion title="Script numbers">
+    A script's number lives in its source (`(script# N)`). `renumber` and `duplicate` of a script resource don't edit the source, so update it if the source will be recompiled.
+  </Accordion>
+  <Accordion title="Audio clip notation">
+    For `audio` commands: `42` is sound effect 42; `110:2,1,0,1` is speech for message 110 (noun 2, verb 1, case 0, sequence 1). `2,1,0,1@110` and Sierra's base-36 names such as `@0320201.001` also work.
+  </Accordion>
+  <Accordion title="Backups">
+    `--backup` writes the originals into the game folder itself (`.sci-backup/<time>/`). Remove it when it's no longer needed.
+  </Accordion>
+</AccordionGroup>

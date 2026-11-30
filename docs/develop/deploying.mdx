@@ -1,0 +1,36 @@
+---
+title: "Deploying"
+description: "The app is a static site: build it with Greenwood and host it anywhere, including GitHub Pages from a sub-path."
+icon: "cloud-arrow-up"
+---
+
+SCI Companion for the web needs no server code: everything happens in the browser. `npm run build` writes a plain static site to `public/`, which any static host can serve.
+
+## GitHub Pages
+
+The repository's workflow, `.github/workflows/pages.yml`, publishes the app on every push to `main`. It installs dependencies, runs the tests, builds with Greenwood, and deploys `public/` with GitHub's Pages actions. The site is at `https://<owner>.github.io/<repository>/`; for this repository that is [stefanwebb.github.io/sci-companion-web](https://stefanwebb.github.io/sci-companion-web/).
+
+To use it in a fork, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow can also be run by hand from the Actions tab.
+
+## Serving from a sub-path
+
+A Pages site lives under `/<repository>/`, not at the root of the domain. Set `BASE_PATH` when building and Greenwood prefixes the site's scripts and stylesheets with it:
+
+```sh
+BASE_PATH=/sci-companion-web npm run build
+```
+
+The workflow sets it to `/<repository name>`. Leave it unset to serve from the root. Inside the app, URLs of its own files (the template packs, the help page, the logo) are built with `appUrl()` from `src/app/dom.js`, which reads Greenwood's `__GWD_BASE_PATH__`; the pages' own links are relative.
+
+<Warning>
+  The template game folders in `vendor/scicompanion/`, which the build packs into `src/assets/templates/`, include Sierra's interpreter and driver binaries exactly as SCI Companion ships them. Publishing a build publishes those files too.
+</Warning>
+
+## This documentation
+
+The docs in `docs/` are a [Mintlify](https://mintlify.com/) site: `docs/docs.json` and one `.mdx` file per page. Preview them with the Mintlify CLI:
+
+```sh
+cd docs
+npx mint dev
+```

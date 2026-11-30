@@ -1,16 +1,45 @@
-// Generates the Claude Code skill's command and format reference from the CLI's own catalog
-// (`help --json` and `formats --json`), so the skill can't drift from the code.
+// Generates the command and format reference from the CLI's own catalog (`help --json` and `formats --json`), so
+// neither the Claude Code skill nor the documentation site can drift from the code.
 //
-//   node scripts/gen-skill-reference.mjs          write .claude/skills/sci-companion/references/*.md
+//   node scripts/gen-skill-reference.mjs          write .claude/skills/sci-companion/references/*.md and
+//                                                 docs/cli/{commands,formats}.mdx (the Mintlify site)
 //   node scripts/gen-skill-reference.mjs --check  exit 1 if the files are out of date (used by the tests)
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { main } from '../cli/main.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const refDir = join(root, '.claude', 'skills', 'sci-companion', 'references');
+const refDir = '.claude/skills/sci-companion/references';
+const docsDir = 'docs/cli';
+
+/**
+ * Markdown to MDX for the documentation site: front matter instead of the title heading, and outside code
+ * (fenced blocks and backtick spans) the characters MDX would read as JSX or expressions escaped.
+ */
+function toMdx(markdown, title, description) {
+  let inFence = false;
+  const body = markdown.split('\n').slice(1).map((line) => {
+    if (line.startsWith('```')) { inFence = !inFence; return line; }
+    if (inFence) return line;
+    const comment = line.match(/^<!-- (.*) -->$/);
+    if (comment) return `{/* ${comment[1]} */}`;
+    return line.split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part
+      .replace(/<br>/g, '\u0000')
+      .replace(/[{}]/g, (c) => `\\${c}`)
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\u0000/g, '<br />'))).join('');
+  });
+  return [
+    '---',
+    `title: ${JSON.stringify(title)}`,
+    `description: ${JSON.stringify(description)}`,
+    '---',
+    ...body,
+  ].join('\n');
+}
 
 async function runJson(args) {
   let out = '';
@@ -78,22 +107,29 @@ export async function generate() {
     fmt.push(`## ${t.type}`, '');
     const row = (c) => {
       const opts = Object.entries(c.options ?? {}).map(([n, o]) => `\`--${n}\`${o.choices ? ` (${o.choices.join('|')})` : ''}${o.description ? `: ${o.description}` : ''}`).join('; ');
-      return `| \`${c.format}\`${c.default ? ' (default)' : ''} | ${c.description ?? ''}${opts ? `<br>Options: ${opts}` : ''} |`;
+      const cell = `${c.description ?? ''}${opts ? `<br>Options: ${opts}` : ''}`.replace(/\|/g, '\\|');   // a bare | would end the table cell
+      return `| \`${c.format}\`${c.default ? ' (default)' : ''} | ${cell} |`;
     };
     fmt.push('| Export | Description |', '| --- | --- |', ...t.export.map(row), '');
     if (t.import.length) fmt.push('| Import | Description |', '| --- | --- |', ...t.import.map(row), '');
   }
   fmt.push('Every other type (memory, bitmap, cda, …) supports `patch` and `raw` only.', '');
-  return { 'commands.md': `${commands.join('\n')}\n`, 'formats.md': fmt.join('\n') };
+  const commandsMd = `${commands.join('\n')}\n`, formatsMd = fmt.join('\n');
+  return {
+    [`${refDir}/commands.md`]: commandsMd,
+    [`${refDir}/formats.md`]: formatsMd,
+    [`${docsDir}/commands.mdx`]: toMdx(commandsMd, 'Command reference', 'Every command of the sci-companion CLI with its arguments, options and examples, generated from the CLI itself.'),
+    [`${docsDir}/formats.mdx`]: toMdx(formatsMd, 'Export and import formats', 'Every format extract and import convert through, per resource type, with its options.'),
+  };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const files = await generate();
   const check = process.argv.includes('--check');
   let stale = false;
-  await mkdir(refDir, { recursive: true });
   for (const [name, text] of Object.entries(files)) {
-    const path = join(refDir, name);
+    const path = join(root, name);
+    await mkdir(dirname(path), { recursive: true });
     const current = await readFile(path, 'utf8').catch(() => null);
     if (current === text) continue;
     if (check) {
