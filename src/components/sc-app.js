@@ -1,6 +1,6 @@
 // Application shell: top bar, tab strip, tab panels, output pane and status bar.
 
-import { h, icon, button, clear, fill, cmdKey, shortcutLabel, formatBytes } from '../app/dom.js';
+import { h, icon, button, clear, fill, cmdKey, shortcutLabel, formatBytes, appUrl } from '../app/dom.js';
 import { workspace, store } from '../app/workspace.js';
 import { showMenu, toast, confirmDialog, showDialog, alertDialog } from '../app/dialogs.js';
 import { filesFromDrop, supportsDirectoryPicker } from '../app/fs-access.js';
@@ -48,12 +48,12 @@ export class App extends HTMLElement {
     this.themeButton = button('', { iconName: 'moon', variant: 'ghost', title: 'Switch colour theme', onclick: () => this.cycleTheme() });
     const topbar = h('header', { class: 'topbar' },
       h('a', { class: 'brand', href: '/', onclick: (e) => { e.preventDefault(); } },
-        h('img', { src: '/favicon.svg', alt: '', width: 20, height: 20, class: 'pixel' }),
+        h('img', { src: appUrl('/favicon.svg'), alt: '', width: 20, height: 20, class: 'pixel' }),
         h('span', null, 'SCI Companion')),
       this.gameTitle,
       h('span', { class: 'spacer' }),
       this.gameActions,
-      button('', { iconName: 'help', variant: 'ghost', title: 'Help & keyboard shortcuts', onclick: () => window.open('/help/', '_blank', 'noopener') }),
+      button('', { iconName: 'help', variant: 'ghost', title: 'Help & keyboard shortcuts', onclick: () => window.open(appUrl('/help/'), '_blank', 'noopener') }),
       this.themeButton);
 
     this.tabstrip = h('div', { class: 'tabstrip', role: 'tablist' });

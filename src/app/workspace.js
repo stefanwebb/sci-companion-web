@@ -7,9 +7,9 @@ import { unzip } from '../lib/core/zip.js';
 import { createGameFromTemplate } from '../lib/project/new-game.js';
 import * as store from './store.js';
 import { writeToDirectory, downloadGameZip, pickSaveDirectory } from './fs-access.js';
-import { debounce } from './dom.js';
+import { debounce, appUrl } from './dom.js';
 
-const TEMPLATE_BASE = '/assets/templates/';
+const templateUrl = (file) => appUrl(`/assets/templates/${file}`);
 
 class Workspace extends EventTarget {
   constructor() {
@@ -53,7 +53,7 @@ class Workspace extends EventTarget {
   // ---- opening / closing games ---------------------------------------------------------------
 
   async fetchTemplateManifest() {
-    this._manifest ??= fetch(`${TEMPLATE_BASE}manifest.json`).then((r) => {
+    this._manifest ??= fetch(templateUrl('manifest.json')).then((r) => {
       if (!r.ok) throw new Error('Could not load the template list');
       return r.json();
     });
@@ -62,7 +62,7 @@ class Workspace extends EventTarget {
 
   /** Downloads one of the asset packs (a zip wrapped in JSON as base64) and returns its files. */
   async fetchTemplateZip(file) {
-    const response = await fetch(TEMPLATE_BASE + file);
+    const response = await fetch(templateUrl(file));
     if (!response.ok) throw new Error(`Could not download ${file}`);
     const binary = atob((await response.json()).zip);
     const bytes = new Uint8Array(binary.length);

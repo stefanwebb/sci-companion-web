@@ -8,6 +8,10 @@ Highlight API. There are no frameworks and no runtime dependencies; the only dev
 
 Everything runs locally in the browser. Game files are never uploaded anywhere.
 
+**Use it:** [stefanwebb.github.io/sci-companion-web](https://stefanwebb.github.io/sci-companion-web/), published from
+`main` by GitHub Actions. **Documentation:** the [Mintlify](https://mintlify.com/) site in [`docs/`](docs/)
+(`cd docs && npx mint dev` to preview it).
+
 ## Running it
 
 ```sh
@@ -15,6 +19,7 @@ npm install
 npm run dev      # http://localhost:1984 with live reload
 npm run build    # static site in public/
 npm run serve    # serve the production build on http://localhost:8080
+BASE_PATH=/sci-companion-web npm run build   # a build served from a sub-path, as on GitHub Pages
 npm test         # unit tests (node --test), no browser needed
 ```
 
@@ -78,6 +83,8 @@ src/
 vendor/scicompanion/    files copied from the original distribution (see below)
 test/                   node:test suites
 cli/                    the command-line interface (sci.js, one module per command group in commands/)
+docs/                   the documentation site (Mintlify: docs.json and one .mdx per page)
+.github/workflows/      pages.yml: test, build and publish to GitHub Pages
 .claude/skills/         the Claude Code skill for the CLI
 scripts/                build-templates.mjs (repacks vendor/), gen-skill-reference.mjs
 ```

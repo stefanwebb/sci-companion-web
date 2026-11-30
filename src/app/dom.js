@@ -5,6 +5,16 @@
  *   h('button', { class: 'btn', onclick: fn, title: 'Save' }, icon('save'), 'Save')
  * Props starting with "on" are listeners; known DOM properties are assigned, everything else is an attribute.
  */
+/**
+ * The URL of a file of the app itself, such as `/help/`. The site may be served from a sub-path (Greenwood's
+ * `basePath`, e.g. `/sci-companion-web` on GitHub Pages), which Greenwood exposes as `__GWD_BASE_PATH__`.
+ * @param {string} path a root-relative path starting with `/`
+ * @returns {string}
+ */
+export function appUrl(path) {
+  return `${globalThis.__GWD_BASE_PATH__ ?? ''}${path}`;
+}
+
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
   if (props) {

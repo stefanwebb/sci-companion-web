@@ -9,6 +9,8 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
 - `npm run dev` – Greenwood dev server on http://localhost:1984
 - `npm run build` / `npm run serve` – production build into `public/` and serve it on :8080
 - `npm test` – `node --test test/` (all of `src/lib/` runs under Node)
+- `BASE_PATH=/sub-path npm run build` – a build served from a sub-path (GitHub Pages; `.github/workflows/pages.yml`
+  deploys `main` with `BASE_PATH=/<repository>`)
 - `npm run templates` – repack `vendor/scicompanion/` into `src/assets/templates/*.json` (zips wrapped in JSON as base64, so any static server serves them)
 
 ## Layout
@@ -20,6 +22,9 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
 - `src/components/` – custom elements (browser only). `src/pages/`, `src/layouts/`, `src/styles/` – Greenwood.
 - `src/assets/templates/` – generated packs (base64 zips in JSON) of the template games / samples / include files.
 - `vendor/scicompanion/` – files copied from the original distribution (template games, samples, headers).
+- `docs/` – the documentation site in Mintlify format (`docs.json`, one `.mdx` page each). `docs/cli/commands.mdx`
+  and `formats.mdx` are generated (see the CLI section). Outside code, MDX reads `{`, `}` and `<` as code: escape
+  them or put them in backticks.
 - `test/` – `node:test` suites; `test/helpers.js` loads template games (`loadTemplateGame('sci0'|'sci11')`).
 
 ## Conventions
@@ -44,6 +49,8 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
   and the tokens in `src/styles/theme.css`. Shared control classes (`.btn`, `.toolbar`, `.badge`, `table.grid`,
   `dialog.dialog`, `.menu`, `.empty-state`) are in `controls.css`. Never hard-code colours outside the token set
   (pixel art colours excepted). Both light and dark themes must work.
+- URLs of the app's own files (`/assets/…`, `/help/`) go through `appUrl()` from `src/app/dom.js`, and links in
+  pages are relative, so the site also works from a sub-path (Greenwood's `basePath`).
 - Build DOM with `h()`, `fill()`, `button()`, `icon()` from `src/app/dom.js`; dialogs/toasts/menus from
   `src/app/dialogs.js` (`formDialog`, `confirmDialog`, `showDialog`, `showMenu`, `toast`). No `alert()`/`confirm()`.
 - A resource editor is a custom element extending `ResourceEditor` (`src/components/editors/base.js`): implement
@@ -89,7 +96,8 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
 - Audio clip notation (CLI): `42` = sound effect 42; `110:2,1,0,1` = speech for message 110 (noun, verb, case,
   sequence); `@0320201.001` base-36 names also work.
 - The Claude Code skill in `.claude/skills/sci-companion/` documents the CLI for agents. After changing commands,
-  options or formats run `node scripts/gen-skill-reference.mjs` (test/skill-reference.test.js fails otherwise), and
-  update SKILL.md's examples if a workflow changed.
+  options or formats run `node scripts/gen-skill-reference.mjs` (test/skill-reference.test.js fails otherwise); it
+  also regenerates `docs/cli/commands.mdx` and `formats.mdx`. Update SKILL.md's examples and the matching
+  `docs/cli/` pages if a workflow changed.
 - CLI tests: `test/cli-*.test.js` with `tempGame()` / `runCli()` from `test/cli-helpers.js`. Never run a writing
   command against `vendor/` — always on a temp copy.
