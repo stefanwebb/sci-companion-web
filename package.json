@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "SCI Companion for the web - an IDE for Sierra SCI0 to SCI1.1 games, reimplemented with Greenwood and vanilla web standards",
   "type": "module",
-  "license": "GPL-2.0-or-later",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "engines": {
     "node": ">=22.18.0"
