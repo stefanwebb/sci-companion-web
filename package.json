@@ -12,7 +12,7 @@
     "dev": "greenwood develop",
     "build": "greenwood build",
     "serve": "greenwood serve",
-    "test": "node --test test/",
+    "test": "node --test 'test/**/*.test.js'",
     "templates": "node scripts/build-templates.mjs",
     "sci": "node cli/sci.js"
   },
