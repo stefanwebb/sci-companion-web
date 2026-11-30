@@ -166,6 +166,40 @@ A typical script edit: find the source (`find`, `outline`), edit the `.sc` file 
 Games created from the templates use SCI Script (Sierra) syntax; original Studio-syntax projects can be converted
 with `convert-syntax`.
 
+Reading the scripts of an original Sierra game (no `src/`): before decompiling, look for annotated sources of that
+exact release in github.com/sluicebox/sci-scripts. They have real names (`gEgo`, `HandsOff`) where `decompile`
+invents `global0`, `proc0_8`:
+
+```sh
+node cli/sci.js sources find -g "$GAME"                 # candidates, each verified against the compiled scripts
+node cli/sci.js sources install -g "$GAME"              # download the best match into src/ (or name a FOLDER)
+node cli/sci.js sources status -g "$GAME"               # what is installed, and which scripts did not match
+node cli/sci.js sources remove -g "$GAME"               # undo it
+```
+
+`sources find` downloads from GitHub (tell the user) and prints a verdict per folder: `exact` (every script agrees),
+`close` (another release or a patched game: the scripts that differ are listed and get no source unless `--all`),
+`none`. Installing writes `src/*.sc`, script names in `game.ini` and `src/readable-sources.json`; it never changes
+or compiles the game's scripts. These sources are a reference to read and search (`find`, `outline`), not a project
+to `compile`. Offline, pass `--from DIR` with a local clone of the repository.
+
+Running a game (no window: the built-in interpreter plays it for a stretch of game time and reports the result).
+Use it to check that a change works, to see what a room looks like in the game, or to find where a script fails:
+
+```sh
+node cli/sci.js run -g "$GAME" --seconds 20 --screenshot title.png --scale 2      # then look at the PNG
+node cli/sci.js run -g "$GAME" -s 60 --do "12 key Enter" --do "+30 type look around" --do "+3 shot look.png" --out shots
+node cli/sci.js run -g "$GAME" -s 30 --input walkthrough.txt --save-state end.state   # one action per line
+node cli/sci.js run -g "$GAME" --state end.state -s 5 --break "Rm::init" --json    # stack, code and variables there
+```
+
+Actions are `T key NAME` (Enter, Escape, ArrowUp, F5, ctrl+s…), `T type TEXT` (adds Enter), `T text TEXT`,
+`T click X Y [right|middle]` (game pixels, 320x200), `T move X Y`, `T shot FILE`, `T save FILE`, `T load FILE`,
+`T quit`; `T` is game seconds, `+N` relative to the previous action. Runs are deterministic. You cannot see the
+screen, so take screenshots (`shot`, `--screenshot`) and read them; games open with title screens and dialogs that
+wait for Enter or a click, so look before sending more input. Exit code 1 = a script error stopped the game (the
+message and call stack are in the output). The game folder is never written; `--saves DIR` keeps what the game saves.
+
 Projects:
 
 ```sh
@@ -191,7 +225,8 @@ node cli/sci.js zip mygame.zip -g "$GAME"
   MT-32, else AdLib; SCI0 sounds have no GM part, so you get MT-32 program numbers (wrong instruments on a GM
   synth). `sound info` lists the devices; pass `--device gm|mt32|adlib|pcspeaker|tandy` and tell the user which
   one they got.
-- **Original Sierra games** have no `game.ini` and no source. Decompiled source of a demo may not recompile when
+- **Original Sierra games** have no `game.ini` and no source. `sources install` fetches readable sources for most
+  releases; `decompile` works for any. Decompiled source of a demo may not recompile when
   the demo lacks the selector-name vocabulary (you will see names like `sel_58`); that is a property of the
   data, not something to fix by editing the compiler.
 - **Script numbers** live in the source (`(script# N)`); `renumber` / `duplicate` of a script resource doesn't edit

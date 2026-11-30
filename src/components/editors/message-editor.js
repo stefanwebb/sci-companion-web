@@ -36,6 +36,8 @@ export class MessageEditor extends ResourceEditor {
     this.refresh();
   }
 
+  liveBytes() { return writeMessage(this.model.message, this.game.version); }
+
   save() {
     const { errors, warnings } = validateMessage(this.model.message);
     if (errors.length) {

@@ -2,15 +2,17 @@
 
 A browser reimplementation of [SCICompanion](https://github.com/icefallgames/SCICompanion) (an IDE for
 Sierra SCI0 – SCI1.1 games) built with [Greenwood](https://greenwoodjs.dev/) and vanilla HTML/CSS/JS.
-No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports GPL code).
+No frameworks, no runtime npm dependencies. Licensed GPL-3.0-or-later (it ports GPL code: SCI Companion and ScummVM).
 
 ## Commands
 
 - `npm run dev` – Greenwood dev server on http://localhost:1984
 - `npm run build` / `npm run serve` – production build into `public/` and serve it on :8080
 - `npm test` – `node --test test/` (all of `src/lib/` runs under Node)
-- `BASE_PATH=/sub-path npm run build` – a build served from a sub-path (GitHub Pages; `.github/workflows/pages.yml`
-  deploys `main` with `BASE_PATH=/<repository>`)
+- `BASE_PATH=/sub-path npm run build` – a build served from a sub-path (GitHub Pages, with `BASE_PATH=/<repository>`)
+- Releases: the site on GitHub Pages changes only when a version tag `vX.Y.Z` is pushed (`release.yml` makes the
+  GitHub release from `RELEASE.md`, then `pages.yml` deploys that commit). Use the skills `/patch`, `/release`,
+  `/major-release`; user-visible changes go in `CHANGELOG.md`. Pushes to `main` only run the tests (`ci.yml`).
 - `npm run templates` – repack `vendor/scicompanion/` into `src/assets/templates/*.json` (zips wrapped in JSON as base64, so any static server serves them)
 
 ## Layout
@@ -19,6 +21,7 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
   - `core/` – byte streams, SCI version model, resource map/packages, `Game` (virtual game folder), zip, ini.
   - `resources/` – one module per resource format (view, pic, font, cursor, palette, text, message, vocab, sound…).
   - `script/` – compiled-script reader, disassembler, SCO, compiler, decompiler.
+  - `engine/` – the interpreter that runs games (see below).
 - `src/components/` – custom elements (browser only). `src/pages/`, `src/layouts/`, `src/styles/` – Greenwood.
 - `src/assets/templates/` – generated packs (base64 zips in JSON) of the template games / samples / include files.
 - `vendor/scicompanion/` – files copied from the original distribution (template games, samples, headers).
@@ -69,6 +72,40 @@ No frameworks, no runtime npm dependencies. Licensed GPL-2.0-or-later (it ports 
 - Keyboard accessible: real `<button>`s, labels on inputs, visible focus. Pointer gestures use Pointer Events.
 - The dev server (`npm run dev`, http://localhost:1984) live-reloads. The open game is kept in the URL hash
   (`#game=<id>`), so each browser tab can work on its own game.
+
+## Interpreter (`src/lib/engine/`)
+
+Runs SCI0 – SCI1.1 games (PC DOS, EGA and VGA): `new Engine(game, options)` in `engine.js` is the whole host API
+(the app's player and debugger, the CLI's `run`, the tests). Pure logic like the rest of `src/lib/`: no DOM, no
+timers, no `Date`; the host calls `engine.advance(ms)` and time is game time, so a run is deterministic.
+
+- **Memory is one 64K heap** (`heap.js`), as in Sierra's interpreter: scripts, objects, clones, lists, strings and
+  the script stack live in it and a pointer is a 16-bit address. Values are plain numbers 0..65535 (`toSigned()`
+  where sign matters). There are no segments and no "is this a pointer" tags; text arguments below 1000 are text
+  resource numbers (`s.lookupText`). Do not keep per-object data on the JS side: it must be in the heap or in a
+  module's `saveState()`.
+- `vm.js` executes bytecode with an explicit frame stack (never JS recursion), so it can stop between any two
+  instructions. `scripts.js` loads and relocates scripts (SCI0 and SCI01: the whole script in the heap; SCI1: its
+  data blocks in the heap, code outside; SCI1.1: heap resource + script resource), keeps the class table, and
+  looks up selectors. So a program counter is an index into `vm.code`, which is the heap only for SCI0/SCI01.
+- **Kernel functions** are in `kernel/*.js`, one object of functions per file, keyed by ScummVM's kernel name and
+  merged in `modules.js`: `Name(s, args)` gets the engine state and the arguments as numbers; return a number for
+  the accumulator or `undefined` to leave it. One that calls script code or lets time pass is a generator
+  (`yield s.invoke(obj, selector, args)`, `yield s.delay(ms)`); one that must wait without holding state returns
+  `s.vm.retry({ until })` and is called again. Never busy-wait.
+- `gfx/`, `sound/`, `parser/`, `pathing/`, `message.js` and most kernel files are ports of ScummVM's SCI engine,
+  kept function for function with ScummVM's names so they can be read side by side with the C++ (the ScummVM file is
+  named in each header). Fix behaviour by comparing with that source and with Sierra's own (see README), not by
+  special-casing a game; game-specific cases are keyed on `s.gameId` and say why.
+- Every stateful class has `saveState()` / `loadState()` returning plain data (typed arrays allowed): a save state
+  is the heap plus those. Anything new that affects how the game runs must be in one, or a restored game diverges
+  (`test/engine-core.test.js` checks that a restored run repeats instruction for instruction).
+- Resources are read through `s.resMan` (`resources.js`) every time they are used, never cached across calls
+  without subscribing to `resMan.onChange`: that is what makes edits show in a running game (`live.js` rebuilds
+  the background).
+- `debugger.js` turns a paused engine into plain data (stack, listing, variables, objects) for the UI and the CLI.
+- Tests: `test/engine-*.test.js`. They boot the template games headless; a script compiled in the test checks
+  the VM. `SCI_TEST_GAMES` adds a boot test per real game.
 
 ## CLI (`cli/`) and converters (`src/lib/convert/`)
 

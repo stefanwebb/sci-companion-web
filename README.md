@@ -38,11 +38,12 @@ node cli/sci.js import hero.png --as view:12 -g mygame  # images, MIDI, WAV, tex
 node cli/sci.js compile -g mygame --json                # structured compile errors
 node cli/sci.js decompile --all -g ~/games/kq4
 node cli/sci.js new-game mygame --template sci11 --name "My Game"
+node cli/sci.js run -g mygame --seconds 20 --screenshot room.png   # play it headless and look
 ```
 
-71 commands cover inspecting games, extracting and importing every resource type (PNG / TIFF / GIF, MIDI, WAV,
+77 commands cover inspecting games, extracting and importing every resource type (PNG / TIFF / GIF, MIDI, WAV,
 text, TSV, JSON and SCI patch files), editing text, messages, vocabulary, sounds, palettes and pics, compiling,
-decompiling and disassembling scripts, and project management. `--json` gives one machine-readable result per
+decompiling and disassembling scripts, running a game with scripted input, and project management. `--json` gives one machine-readable result per
 command, `--dry-run` previews changes and `--backup` keeps the originals. Exported images are palette-indexed and
 carry their placement data, so they import back losslessly.
 
@@ -61,10 +62,10 @@ Its command reference is generated from the CLI (`node scripts/gen-skill-referen
 | Scripts | Syntax-highlighted source editor, compiler for SCI Script (Sierra and SCI Studio syntax), disassembler, decompiler |
 | Text | Text resources, SCI1.1 messages with noun / case / verb / talker headers, parser vocabulary |
 | Sound | Piano-roll view, per-device channels, cues and loop points, built-in synthesizer or Web MIDI output, MIDI import/export, digital audio clips (WAV import/export) |
+| Running games | A built-in interpreter for SCI0 to SCI1.1 (EGA and VGA, parser and point-and-click, AdLib / PCjr / PC speaker music, digital sound): run the open game beside the editors, save states, the game's own save and restore, a debugger (breakpoints, stepping, call stack, variables, objects), and edits to pictures, views, text and the rest showing in the running game as you make them. Headless from the command line with scripted input and screenshots |
 | Other | Fonts (incl. generating one from a system font), cursors, palettes, selector / kernel / class tables, hex view for everything else |
 
-Not included: launching the game from the IDE (use ScummVM or DOSBox on the saved folder), the interactive
-debugger, lip-sync generation, and SCI2 (32-bit) games.
+Not included: lip-sync generation and SCI2 (32-bit) games.
 
 ## Project layout
 
@@ -84,8 +85,10 @@ vendor/scicompanion/    files copied from the original distribution (see below)
 test/                   node:test suites
 cli/                    the command-line interface (sci.js, one module per command group in commands/)
 docs/                   the documentation site (Mintlify: docs.json and one .mdx per page)
-.github/workflows/      pages.yml: test, build and publish to GitHub Pages
-.claude/skills/         the Claude Code skill for the CLI
+.github/workflows/      ci.yml: tests on every push; release.yml: a version tag makes a GitHub release;
+                        pages.yml: then builds that release and publishes it on GitHub Pages
+.claude/skills/         Claude Code skills: sci-companion (the CLI), and patch / release / major-release
+CHANGELOG.md, RELEASE.md  what changed in each version; the notes of the latest release
 scripts/                build-templates.mjs (repacks vendor/), gen-skill-reference.mjs
 ```
 
@@ -102,9 +105,15 @@ SCI_TEST_GAMES=/path/to/folder-of-game-folders npm test
 
 ## Licence and credits
 
-SCI Companion is © Philip Fortier and contributors, licensed under the GNU General Public License v2 or later.
-This project ports its algorithms and file-format knowledge to JavaScript and is distributed under the same
-terms (GPL-2.0-or-later). The decompression code descends, via SCI Companion, from FreeSCI and ScummVM.
+This project is free software under the GNU General Public License, version 3 or (at your option) any later
+version (GPL-3.0-or-later); the text is in [LICENSE](LICENSE).
+
+It is built on two GPL programs. SCI Companion is © Philip Fortier and contributors, licensed under the GPL
+version 2 or later; this project ports its algorithms and file-format knowledge to JavaScript (the decompression
+code descends, via SCI Companion, from FreeSCI and ScummVM). The interpreter that runs games (`src/lib/engine/`)
+is for the most part a JavaScript port of the SCI engine of [ScummVM](https://www.scummvm.org/), © the ScummVM
+team, licensed under the GPL version 3 or later; `src/lib/engine/NOTICE.md` lists which files. The source of
+Sierra's own SCI1.1 interpreter was read as a reference for the original's behaviour; none of it is included.
 
 `vendor/scicompanion/` contains files from the SCI Companion distribution: the template games (originally by
 Brian Provinciano and Phil Fortier), sample resources and compiler header files. The template game folders

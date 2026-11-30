@@ -86,7 +86,7 @@ const EXPECTED = {
   'sci11 pic 110': 'd08d5bc5 18ee5bc5 18ee5bc5',
   'sci11 pic 200': 'ac6ce1f0 18ee5bc5 18ee5bc5',
   'SCI0/Black Screen.bin': '18ee5bc5 18ee5bc5 18ee5bc5',
-  'SCI0/Bliss.bin': 'e03b84ea 18ee5bc5 18ee5bc5',
+  'SCI0/Bliss.bin': '1a7268e2 18ee5bc5 18ee5bc5', // (changed when the spray texture offsets and default palette entry 33 were corrected)
   'SCI0/Cave.bin': 'b80de97f e4151c03 6a278e3e',
   'SCI0/Criss Cross.bin': 'aa134745 18ee5bc5 18ee5bc5',
   'SCI0/Room 1.bin': 'e51a5ead 4d665dab 9ecf5ca1',

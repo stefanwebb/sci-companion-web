@@ -24,3 +24,15 @@ The language itself is described in the original [SCI Companion documentation](h
 	)
 )
 ```
+
+## Readable scripts for original Sierra games
+
+For a game without sources, **Get readable scripts…** (in the game menu, the Scripts list of the explorer, and the toolbar of a disassembly) looks the game up in [sluicebox/sci-scripts](https://github.com/sluicebox/sci-scripts), a repository of annotated, decompiled sources for more than 300 exact releases of Sierra's games.
+
+1. The app downloads the list of games from GitHub and picks the folders that could be yours from what the game says about itself: the game object in script 0, the `VERSION` file, version strings.
+2. Each candidate is compared with your game's compiled scripts: names of classes and methods, the strings in a script, the calls each method makes. The verdict is **exact**, **close** (another release, or a patched game; the scripts that differ are listed) or **no match**. You can also search the whole list and pick a folder yourself.
+3. **Download and install** writes the sources that agree to `src/`, where the script editor opens them. A script whose source differs keeps opening as a disassembly, with a note saying why.
+
+Your game's scripts are never changed or recompiled by this, and no part of your game is uploaded: files are only downloaded from GitHub. The game menu's **Readable scripts…** shows what is installed, and **Remove readable sources…** deletes it again (files you edited are kept).
+
+Readable sources are a reference. Compiling one replaces the game's original script, so the app asks first.

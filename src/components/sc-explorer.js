@@ -8,7 +8,7 @@ import { compressionMethodName } from '../lib/core/codecs.js';
 import { hasThumbnail, requestThumbnail } from '../app/thumbnails.js';
 import * as actions from '../app/resource-actions.js';
 import { stringToBytes } from '../lib/core/stream.js';
-import { openScript } from '../app/script-project.js';
+import { openScript, findScriptSource } from '../app/script-project.js';
 
 const TYPE_ICONS = {
   [ResourceType.View]: 'image',
@@ -188,12 +188,30 @@ export class Explorer extends HTMLElement {
       button('Open', { disabled: !sel.length, onclick: () => this.openSelected() }),
       button('Export', { iconName: 'download', disabled: !sel.length, onclick: () => actions.exportResources(sel) }),
       button('', { iconName: 'more', title: 'More actions', disabled: !sel.length, onclick: (e) => this.showItemMenu(e.currentTarget) }),
+      type === ResourceType.Script && this.readableScriptsButton(),
       h('span', { class: 'spacer' }),
       filter,
       gridable && h('span', { class: 'group' },
         button('', { iconName: 'grid', title: 'Thumbnails', pressed: this.mode === 'grid', onclick: () => { this.viewMode[type] = 'grid'; this.refresh(); } }),
         button('', { iconName: 'menu', title: 'Details', pressed: this.mode === 'list', onclick: () => { this.viewMode[type] = 'list'; this.refresh(); } })));
     void one;
+  }
+
+  /** For the Scripts list of a game whose scripts lack sources: annotated sources from sluicebox/sci-scripts. */
+  readableScriptsButton() {
+    const game = workspace.game;
+    const installed = game.hasFile('src/readable-sources.json');
+    if (!installed && !game.list(ResourceType.Script).some((s) => !findScriptSource(game, s.number))) return null;
+    return [
+      h('span', { class: 'sep' }),
+      button(installed ? 'Readable scripts…' : 'Get readable scripts…', {
+        iconName: 'book',
+        title: installed
+          ? 'The readable sources installed from github.com/sluicebox/sci-scripts, and how well they match'
+          : 'Download annotated sources for this game from github.com/sluicebox/sci-scripts',
+        onclick: () => import('../app/readable-sources.js').then((m) => m.getReadableScripts(workspace)),
+      }),
+    ];
   }
 
   showItemMenu(anchor) {

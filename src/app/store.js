@@ -109,9 +109,51 @@ export async function saveGameChanges(gameId, files, changedPaths, deletedPaths,
 
 export async function deleteGame(gameId) {
   const db = await openDb();
-  const tx = db.transaction(['games', 'files'], 'readwrite');
+  const tx = db.transaction(['games', 'files', 'settings'], 'readwrite');
   tx.objectStore('games').delete(gameId);
   tx.objectStore('files').delete(fileRange(gameId));
+  tx.objectStore('settings').delete(playRange(gameId));
+  await done(tx);
+}
+
+// ---- what playing a game leaves behind -----------------------------------------------------------
+// Files the running game wrote (its saved games), save states and debugger breakpoints are keyed records in
+// the `settings` store: "play:<gameId>:<kind>:<name>". They are not part of the game folder, so they are
+// never exported or written to a linked folder, and they go when the game is removed from the browser.
+
+const playKey = (gameId, kind, name) => `play:${gameId}:${kind}:${name}`;
+const playRange = (gameId, kind) => {
+  const prefix = kind === undefined ? `play:${gameId}:` : `play:${gameId}:${kind}:`;
+  return IDBKeyRange.bound(prefix, `${prefix}\uffff`);
+};
+
+/**
+ * Every record of one kind kept for a game.
+ * @param {string} gameId
+ * @param {string} kind 'file' (written by the game), 'state' / 'statedata' (save states), 'meta'
+ * @returns {Promise<Map<string, any>>} name -> value
+ */
+export async function listPlayRecords(gameId, kind) {
+  const db = await openDb();
+  const store = db.transaction('settings').objectStore('settings');
+  const range = playRange(gameId, kind);
+  const [keys, values] = await Promise.all([request(store.getAllKeys(range)), request(store.getAll(range))]);
+  const prefix = playKey(gameId, kind, '');
+  const records = new Map();
+  keys.forEach((key, i) => records.set(key.slice(prefix.length), values[i]));
+  return records;
+}
+
+export function getPlayRecord(gameId, kind, name, fallback) {
+  return getSetting(playKey(gameId, kind, name), fallback);
+}
+
+/** Stores a record; `value` null or undefined removes it. */
+export async function putPlayRecord(gameId, kind, name, value) {
+  const db = await openDb();
+  const tx = db.transaction('settings', 'readwrite');
+  if (value === null || value === undefined) tx.objectStore('settings').delete(playKey(gameId, kind, name));
+  else tx.objectStore('settings').put(value, playKey(gameId, kind, name));
   await done(tx);
 }
 

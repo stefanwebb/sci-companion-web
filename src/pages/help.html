@@ -13,6 +13,7 @@
           <a href="#saving">Saving</a>
           <a href="#editors">Editors</a>
           <a href="#scripts">Scripts</a>
+          <a href="#running">Running</a>
           <a href="#keys">Shortcuts</a>
           <a href="#about">About</a>
         </nav>
@@ -61,8 +62,8 @@
             <li><strong>Export zip</strong> downloads the whole game folder as one file, in any browser.</li>
           </ul>
           <p>
-            To play the game, open the saved folder in <a href="https://www.scummvm.org/">ScummVM</a>, or run it with the
-            interpreter in DOSBox as you would with the desktop SCI Companion.
+            To play the game, <a href="#running">run it here</a>. A saved folder or exported zip also plays in
+            <a href="https://www.scummvm.org/">ScummVM</a>, or with the original interpreter in DOSBox.
           </p>
         </section>
 
@@ -118,6 +119,35 @@
           </p>
         </section>
 
+        <section id="running">
+          <h2>Running and debugging the game</h2>
+          <p>
+            <strong>Run</strong> in the top bar (or <kbd>F5</kbd>) starts the open game in a panel beside the editors,
+            on the app's own SCI interpreter. Drag the divider to resize the panel.
+          </p>
+          <ul>
+            <li><strong>Playing.</strong> Click the screen, or move to it with <kbd>Tab</kbd>. While it has the keyboard
+              every key the game uses goes to the game, <kbd>Tab</kbd>, <kbd>Esc</kbd> and the function keys included;
+              <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> leaves the screen. The mouse over the screen is the game's
+              mouse, and a tap is a click.</li>
+            <li><strong>Controls.</strong> Restart, pause, stop, speed (0.5× to 4×), mute and volume, full screen, and
+              settings for the 4:3 picture, whole-number scaling and the music device (AdLib, PCjr/Tandy, PC speaker
+              or none; used from the next start).</li>
+            <li><strong>Saved games and save states.</strong> The game's own Save and Restore work; what it writes is
+              kept in this browser for that game, outside the game folder. <em>Save state</em> keeps the game exactly as
+              it is, in named slots with a picture of the screen; <em>Load state</em> goes back to one.</li>
+            <li><strong>Debugger.</strong> The bug button opens it, and so does a breakpoint or an error. Call stack,
+              disassembly (click the gutter for a breakpoint) or the script's source, variables you can change while the
+              game is paused, an object inspector, the cast, breakpoints by <code>Object::method</code>, kernel function
+              or selector name, memory and a log. <kbd>F8</kbd> continues, <kbd>F10</kbd> steps over, <kbd>F11</kbd>
+              steps into and <kbd>Shift</kbd>+<kbd>F11</kbd> steps out.</li>
+            <li><strong>Live editing.</strong> The running game follows the editors: saved resources at once, and
+              unsaved edits of views, pictures, palettes, fonts, cursors, texts, messages, vocabulary and sounds a
+              moment after each change (a player setting switches that off). A compiled script takes effect when the
+              game next loads it, which is when you enter the room again, or after a restart.</li>
+          </ul>
+        </section>
+
         <section id="keys">
           <h2>Keyboard shortcuts</h2>
           <p>On macOS use <kbd>⌘</kbd> where <kbd>Ctrl</kbd> is shown.</p>
@@ -134,6 +164,9 @@
               <tr><th><kbd>F2</kbd> <kbd>F3</kbd> <kbd>F4</kbd></th><td>Pic editor: visual, priority, control screen</td></tr>
               <tr><th><kbd>Space</kbd></th><td>Sound editor: play / pause</td></tr>
               <tr><th><kbd>Enter</kbd>, <kbd>Delete</kbd></th><td>Game explorer: open / delete the selected resources</td></tr>
+              <tr><th><kbd>F5</kbd></th><td>Run the game, go to the running game, or continue a paused one</td></tr>
+              <tr><th><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd></th><td>Leave the game's screen (this one is <kbd>Ctrl</kbd> on macOS too)</td></tr>
+              <tr><th><kbd>F8</kbd> <kbd>F10</kbd> <kbd>F11</kbd></th><td>Debugger: continue, step over, step into (<kbd>Shift</kbd>+<kbd>F11</kbd> steps out)</td></tr>
             </tbody>
           </table>
           <p>Each editor shows its own tool shortcuts in the button tooltips.</p>
@@ -144,12 +177,14 @@
           <p>
             This is an independent reimplementation of SCI Companion (© Philip Fortier and contributors) using web
             standards: custom elements, ES modules, Canvas, Web Audio, IndexedDB and the File System Access API, built
-            with <a href="https://greenwoodjs.dev/">Greenwood</a>. Like the original it is free software under the
-            GNU General Public License, version 2 or later. The template games are those distributed with SCI Companion.
+            with <a href="https://greenwoodjs.dev/">Greenwood</a>. It is free software under the GNU General Public
+            License, version 3 or later; the interpreter that runs games is a port of the SCI engine of
+            <a href="https://www.scummvm.org/">ScummVM</a>. The template games are those distributed with SCI Companion.
           </p>
           <p>
-            Differences from the desktop application: games run in ScummVM or DOSBox rather than being launched from the
-            IDE, there is no interactive debugger, and lip-sync generation from recorded speech is not included.
+            Differences from the desktop application: games run inside the app on a built-in interpreter (with save
+            states and a debugger) rather than being launched in ScummVM or DOSBox, and lip-sync generation from recorded
+            speech is not included.
           </p>
         </section>
       </article>

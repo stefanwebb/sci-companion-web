@@ -46,6 +46,7 @@ export class VocabEditor extends ResourceEditor {
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     this._resize?.disconnect();
   }
 

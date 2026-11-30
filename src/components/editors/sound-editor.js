@@ -1187,6 +1187,7 @@ export class SoundEditor extends ResourceEditor {
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     this.stopSample();
     this.player?.dispose();
     this.player = null;

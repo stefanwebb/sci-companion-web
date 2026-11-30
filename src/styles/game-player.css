@@ -1,0 +1,604 @@
+/* The game player (sc-game-player), its debugger (sc-game-debugger) and the splitters that dock them. */
+
+/* ---- Docking: editors | splitter | player ---- */
+.workspace-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  &.with-player {
+    grid-template-columns: minmax(0, 1fr) auto min(var(--player-width, 640px), calc(100% - 420px));
+  }
+  /* A squeezed editor is clipped, not drawn over the game. */
+  & > .workbench { overflow: hidden; }
+  & .player-slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
+  }
+}
+
+.splitter {
+  position: relative;
+  z-index: 3;
+  width: 5px;
+  background: var(--border);
+  cursor: col-resize;
+  touch-action: none;
+  &[aria-orientation="horizontal"] {
+    width: auto;
+    height: 5px;
+    cursor: row-resize;
+  }
+  &:hover, &.dragging, &:focus-visible { background: var(--accent); }
+  &:focus-visible { outline: none; }
+  /* A wider target than the visible bar. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 -3px;
+  }
+  &[aria-orientation="horizontal"]::after { inset: -3px 0; }
+}
+
+/* A message with a button in a toast (e.g. "Restart game" after compiling). */
+.toast .toast-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "The game is running" note in the script editor's toolbar. */
+.toolbar .live-note {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  & svg { width: 14px; height: 14px; color: var(--success); flex: none; }
+  & .btn { min-height: 24px; padding: 1px 8px; }
+}
+
+/* ---- Player ---- */
+.game-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg);
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+  }
+  & > .toolbar {
+    & .volume { width: 72px; }
+    & select { min-height: 28px; }
+  }
+}
+
+.game-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  &.with-debugger {
+    grid-template-rows: minmax(0, 1fr) auto var(--debugger-size, 320px);
+  }
+  &.with-debugger.beside {
+    grid-template-columns: minmax(0, 1fr) auto var(--debugger-size, 700px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  & .game-debugger-slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
+  }
+}
+
+.game-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+  background: var(--canvas-bg);
+}
+
+.game-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.game-screen {
+  line-height: 0;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 0 0 1px var(--border-strong);
+  & canvas {
+    display: block;
+    background: #000;
+  }
+  /* The keyboard is the game's: an unmistakable ring, for pointer and keyboard focus alike. */
+  &:focus, &.focused {
+    box-shadow: 0 0 0 2px var(--canvas-bg), 0 0 0 4px var(--accent), 0 0 0 7px var(--accent-soft);
+  }
+  /* The game draws its own mouse cursor. */
+  &.playing canvas { cursor: none; }
+  &.stopped canvas { opacity: 0.25; }
+}
+
+.game-hint {
+  padding: 4px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  & kbd { font-size: 10px; }
+}
+.game-main:has(.game-screen.focused) .game-hint { color: var(--text); }
+
+.game-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 1px 10px;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.game-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  max-width: min(480px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  &.error { border-color: var(--danger); }
+  & p { color: var(--text-muted); }
+  & .error-message {
+    color: var(--danger);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  & .error-where code { font-size: 11px; overflow-wrap: anywhere; color: var(--text); }
+  & .overlay-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+}
+
+.game-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  padding: 0 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  & .spacer { flex: 1; }
+  & .state {
+    font-weight: 600;
+    &[data-state="running"] { color: var(--success); }
+    &[data-state="paused"] { color: var(--warning); }
+    &[data-state="error"] { color: var(--danger); }
+  }
+  & .status-flash {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    &.error { color: var(--danger); }
+    &.success { color: var(--success); }
+  }
+}
+
+/* ---- Save state dialogs ---- */
+dialog.dialog {
+  & .state-preview {
+    justify-self: center;
+    width: 320px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--border-strong);
+    background: #000;
+  }
+  & .state-list {
+    display: grid;
+    gap: 4px;
+    max-height: 60vh;
+    overflow: auto;
+    padding: 2px;
+  }
+  & .state-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    &:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+    &:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+    & label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    & input:focus-visible { outline: none; }
+    & img {
+      flex: none;
+      width: 96px;
+      height: 72px;
+      background: #000;
+    }
+    & .state-text { display: grid; min-width: 0; }
+    & .state-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    & .btn { margin-right: 6px; }
+    & .btn.armed { border-color: var(--danger); }
+  }
+}
+
+/* ---- Debugger ---- */
+.game-debugger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg);
+  outline: none;
+
+  & > .toolbar { flex-wrap: nowrap; }
+  & .debug-where {
+    flex: 1;
+    min-width: 0;
+    margin-left: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+    &.error { color: var(--danger); }
+  }
+
+  /* Narrow: tabs on top, and the code is one of them. */
+  & .debug-panes {
+    display: grid;
+    grid-template: "tabs" auto "main" minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
+  }
+  & .debug-code { grid-area: main; }
+  & .debug-tabs { grid-area: tabs; }
+  & .debug-tabpanel { grid-area: main; }
+  /* Wide: the code on the left, the tabs on the right. */
+  &.wide .debug-panes {
+    grid-template: "code tabs" auto "code main" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  &.wide .debug-code {
+    grid-area: code;
+    border-right: 1px solid var(--border);
+  }
+
+  & .debug-code {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
+    & > h3 { padding: 6px 10px 2px; }
+  }
+  & .debug-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    max-height: 92px;
+    overflow: auto;
+    border-bottom: 1px solid var(--border);
+    & button {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 2px 10px;
+      border: 0;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      font: 12px/18px var(--font-mono);
+      &:hover { background: var(--surface-2); }
+      &[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+      &:focus-visible { outline-offset: -2px; }
+      &.kernel { color: var(--text-muted); font-style: italic; }
+    }
+    & .frame-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    & .frame-where { margin-left: auto; color: var(--text-faint); white-space: nowrap; }
+  }
+  & .debug-code-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    & .btn { flex: none; }
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    & .group { display: inline-flex; gap: 2px; }
+    & .spacer { flex: 1; }
+    & .btn { min-height: 24px; padding: 1px 8px; }
+  }
+  & .debug-code-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+    font: 12px var(--font-mono);
+  }
+  & .debug-code-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
+    & > * { grid-area: 1 / 1; min-height: 0; min-width: 0; }
+  }
+  & .debug-listing {
+    overflow: auto;
+    padding: 2px 0 16px;
+    background: var(--surface);
+    font: 12px/18px var(--font-mono);
+    &:focus-visible { outline-offset: -2px; }
+  }
+  & .asm-line {
+    display: grid;
+    grid-template-columns: 20px 40px 0 max-content minmax(0, 1fr);
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+    padding-right: 10px;
+    white-space: pre;
+    &.label { margin-top: 3px; border-top: 1px dashed var(--border); }
+    &.current {
+      background: color-mix(in srgb, var(--warning) 24%, transparent);
+      box-shadow: inset 3px 0 0 var(--warning);
+    }
+    &.caller {
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+  }
+  & .asm-bp {
+    position: relative;
+    width: 20px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    &:hover::before { background: color-mix(in srgb, var(--danger) 40%, transparent); }
+    &[aria-pressed="true"]::before { background: var(--danger); }
+    &:focus-visible { outline-offset: -2px; }
+  }
+  & .asm-offset, & .asm-bytes { color: var(--text-faint); }
+  /* The instruction's bytes are only shown when there is room to spare. */
+  & .asm-bytes { overflow: hidden; }
+  &.roomy .asm-line { grid-template-columns: 20px 40px 84px max-content minmax(0, 1fr); }
+  & .asm-comment { margin-left: 16px; color: var(--text-muted); }
+
+  & .debug-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    & button {
+      flex: none;
+      padding: 5px 10px;
+      border: 0;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      &:hover { color: var(--text); background: var(--surface-3); }
+      &[aria-selected="true"] {
+        background: var(--bg);
+        color: var(--text);
+        box-shadow: inset 0 -2px 0 var(--accent);
+      }
+      &:focus-visible { outline-offset: -2px; }
+    }
+  }
+  & .debug-tabpanel {
+    overflow: auto;
+    background: var(--bg);
+    min-height: 0;
+    min-width: 0;
+    &:focus-visible { outline-offset: -2px; }
+  }
+
+  & .debug-note {
+    padding: 10px 12px;
+    color: var(--text-muted);
+    &.error { color: var(--danger); }
+  }
+  & .empty-state { padding: 16px; }
+  & .debug-link {
+    padding: 0 2px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: left;
+    &:hover { text-decoration: underline; }
+    &[aria-pressed="true"] { background: var(--accent-soft); }
+  }
+  & .debug-string { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+  & .hint { color: var(--text-muted); font-size: 12px; }
+
+  & .debug-self { padding: 6px 10px; color: var(--text-muted); }
+  & .debug-section {
+    border-bottom: 1px solid var(--border);
+    & > summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 600;
+      &::before { content: "▸"; color: var(--text-faint); }
+    }
+    &[open] > summary::before { content: "▾"; }
+  }
+  & table.debug-values {
+    font-size: 12px;
+    & td { padding: 1px 10px; vertical-align: middle; }
+    & .var-name { font-family: var(--font-mono); overflow-wrap: anywhere; }
+    & .var-value { width: 84px; }
+    & .var-value input { font-family: var(--font-mono); text-align: right; min-height: 22px; }
+    & .var-value input:disabled { opacity: 1; color: var(--text); }
+    & .var-hex { width: 60px; color: var(--text-muted); font-family: var(--font-mono); }
+  }
+  & table.debug-cast { font-size: 12px; }
+
+  & .debug-objects {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 0;
+    & > input { margin: 0 10px; }
+  }
+  & .debug-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 0 10px;
+    max-height: 96px;
+    overflow: auto;
+  }
+  & .debug-object {
+    & h4 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 14px;
+    }
+    & h5 {
+      margin: 10px 10px 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    & .debug-chain { padding: 0 10px 6px; color: var(--text-muted); }
+  }
+  & .debug-methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 10px 10px;
+    & .btn { min-height: 22px; padding: 0 8px; font: 12px var(--font-mono); }
+    & .btn[aria-pressed="true"] { border-color: var(--danger); color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  }
+
+  & .debug-breakpoints { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
+  & .debug-break-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    & select { flex: none; }
+    & input { flex: 1 1 120px; width: 120px; min-width: 0; font-family: var(--font-mono); }
+  }
+  & .debug-breakpoints .error { color: var(--danger); font-size: 12px; }
+  & .debug-break-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    justify-items: start;
+    & ul { list-style: none; margin: 0; padding: 0; width: 100%; }
+    & li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 1px 0;
+      border-bottom: 1px solid var(--border);
+      &.missing .break-label { color: var(--text-faint); text-decoration: line-through; }
+    }
+    & .break-label { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+    & .debug-note { padding: 4px 0; }
+  }
+
+  & dl.debug-memory { padding: 8px 10px; }
+  & .debug-log-bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 6px 2px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    & .spacer { flex: 1; }
+  }
+  & .debug-log {
+    padding: 4px 0;
+    font: 12px/1.5 var(--font-mono);
+    & .output-line {
+      display: flex;
+      gap: 10px;
+      padding: 0 10px;
+      white-space: pre-wrap;
+      & time { color: var(--text-faint); flex: none; }
+      &.error .output-text { color: var(--danger); }
+      &.warning .output-text { color: var(--warning); }
+    }
+  }
+}

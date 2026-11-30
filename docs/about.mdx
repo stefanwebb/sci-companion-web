@@ -6,14 +6,15 @@ icon: "circle-info"
 
 ## Licence and credits
 
-SCI Companion is © Philip Fortier and contributors, licensed under the GNU General Public License, version 2 or later. This project is an independent reimplementation that ports its algorithms and file-format knowledge to JavaScript, and is distributed under the same terms (GPL-2.0-or-later). The decompression code descends, via SCI Companion, from FreeSCI and ScummVM.
+This project is free software under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later).
+
+It is built on two GPL programs. SCI Companion is © Philip Fortier and contributors, licensed under the GPL version 2 or later; this project is an independent reimplementation that ports its algorithms and file-format knowledge to JavaScript (the decompression code descends, via SCI Companion, from FreeSCI and ScummVM). The interpreter that runs games is for the most part a JavaScript port of the SCI engine of [ScummVM](https://www.scummvm.org/), © the ScummVM team, licensed under the GPL version 3 or later. The source of Sierra's own SCI1.1 interpreter was read as a reference for the original's behaviour; none of it is included.
 
 `vendor/scicompanion/` contains files from the SCI Companion distribution: the template games (originally by Brian Provinciano and Phil Fortier), sample resources and compiler header files. The template game folders include Sierra's interpreter and driver binaries exactly as SCI Companion ships them.
 
 ## Differences from the desktop application
 
-- Games run in [ScummVM](https://www.scummvm.org/) or DOSBox instead of being launched from the IDE.
-- There is no interactive debugger.
+- Games run inside the app on a built-in interpreter, with save states, a debugger and live editing, instead of being launched in ScummVM or DOSBox. The debugger works on any game, at the level of byte code with names; the desktop application has none.
 - Lip-sync generation from recorded speech is not included.
 - SCI2 (32-bit) games are not supported.
 - Everything the app does is also available from a [command line](/cli/overview), which the desktop application does not have.

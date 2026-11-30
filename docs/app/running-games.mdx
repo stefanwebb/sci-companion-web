@@ -1,0 +1,128 @@
+---
+title: "Running and debugging games"
+description: "Play the open game inside the app, step through its scripts, keep save states, and watch edits appear in the running game."
+icon: "play"
+---
+
+SCI Companion includes its own SCI interpreter, so the game you are working on runs right beside the editors. Nothing is installed and no file leaves your computer.
+
+## Run the game
+
+Press **Run** in the top bar, choose **Run game** in the game menu, or press <kbd>F5</kbd>. The game opens in a panel docked to the right of the editors; drag the divider between them (or focus it and use the arrow keys) to give either side more room.
+
+| Control | What it does |
+| --- | --- |
+| **Start** / **Restart** | Starts the game from its beginning, with a fresh interpreter. |
+| **Pause** / **Resume** | Stops and continues the game. |
+| **Stop** | Ends the game and frees its memory. |
+| Speed | Runs the game at 0.5×, 1×, 2× or 4× its normal speed. |
+| **Save state** / **Load state** | See [Save states](#save-states). |
+| Mute and volume | Sound of the game only. |
+| Debugger | Shows or hides the [debugger](#the-debugger). |
+| Settings | Picture shape, scaling, live preview and the music device. |
+| Full screen | Shows the player on the whole screen. |
+| Close | Hides the panel. A hidden game stands still until you show it again with the **Game** button or <kbd>F5</kbd>. |
+
+The status line under the screen shows the state of the game, the game's id and interpreter version, the current room number and how much of the 64 KB heap is free.
+
+The game also stands still while the browser tab is in the background, and while a dialog of the app is open.
+
+### Picture and sound settings
+
+- **4:3 picture** shows pixels a little taller than wide, as they were on the monitors the games were drawn for. Switch it off for square pixels (320×200).
+- **Whole-number scaling** enlarges the picture by whole multiples only, so that all pixels have the same size, whenever the screen fits that way.
+- **Music device** chooses what the game's music is played on: AdLib / Sound Blaster, PCjr / Tandy, the PC speaker, or none. A game asks for its sound driver once, when it starts, so a change takes effect at the next **Restart**.
+
+## Playing
+
+Click the screen, or move to it with <kbd>Tab</kbd>. A ring around the screen shows that it has the keyboard.
+
+- **Keyboard**: every key the game has a use for goes to the game, including <kbd>Tab</kbd>, <kbd>Esc</kbd>, the function keys and combinations with <kbd>Ctrl</kbd> and <kbd>Alt</kbd>. So <kbd>F5</kbd> is the game's own Save while the screen has focus, not Run.
+- **Leaving the screen**: press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> to move the focus back to the player's toolbar, or click anywhere else. No game uses that combination. The line under the screen always says who has the keyboard.
+- **Mouse**: the game draws its own cursor. Left, middle and right buttons are passed on (a right click is the game's, there is no browser menu over the screen).
+- **Touch**: a tap is a click at that place.
+- **Full screen**: in browsers that support it, <kbd>Esc</kbd> still goes to the game; hold <kbd>Esc</kbd> or use the full screen button to leave.
+
+### Saved games
+
+The game's own **Save** and **Restore** work as they did on DOS. The files the game writes are not added to the game folder: they are kept in this browser, for this game, and are there again the next time you run it. They are not part of an exported zip or a folder you save to, and they are deleted when you remove the game from the browser.
+
+## Save states
+
+A save state is a snapshot of the whole interpreter: unlike the game's own Save it works anywhere, even where the game does not allow saving, and continues at exactly the same instant.
+
+- **Save state** captures the game as it is at that moment and asks for a name. The default is the room number; a name that is already in use replaces that state.
+- **Load state** lists the states of this game with a picture of the screen, the time and the room. Choose one to continue from it; if the game is not running it is started first. The bin button deletes a state (click it twice).
+
+Save states are kept in this browser, for this game, like the game's own saved games. A state made before you changed the game's scripts may no longer fit the changed game.
+
+## The debugger
+
+Switch the debugger on with the bug button. It also opens by itself when the game stops at a breakpoint or with an error. It sits under the screen, or beside it when the player is wide enough; drag the divider to resize it.
+
+| Button | Key | Action |
+| --- | --- | --- |
+| **Continue** | <kbd>F8</kbd> | Run on until the next breakpoint. |
+| **Pause** | | Stop the game before its next instruction. |
+| **Step into** | <kbd>F11</kbd> | Run one instruction, entering a method or procedure that is called. |
+| **Step over** | <kbd>F10</kbd> | Run one instruction; a call runs to its end. |
+| **Step out** | <kbd>Shift</kbd>+<kbd>F11</kbd> | Run until the current method or procedure returns. |
+
+While the game is paused these keys work wherever the focus is. (While it runs, a key pressed on the game's screen is the game's.) <kbd>F5</kbd> continues a paused game too.
+
+### Code
+
+The **call stack** lists what is running, innermost first: `Room26::init (Rm)` is the method `init` of class `Rm` running for the object `Room26`. Select an entry to see its code and variables.
+
+- **Disassembly** shows the instructions of the method or procedure, with the current one marked. Click in the gutter to the left of an instruction to set or remove a breakpoint there.
+- **Source** shows the script's source with the method highlighted, when the game folder has that source: your own scripts, or [readable scripts](/app/scripts#readable-scripts-for-original-sierra-games) installed for an original Sierra game. **Open in editor** opens the file at that place.
+
+### Variables
+
+For the selected stack entry: its parameters, its temporaries, the variables of its script, and the globals. Each value is shown in decimal and hexadecimal, with what it points at when it is the address of an object or a string. Names come from the script's source when there is one.
+
+While the game stands still you can change a value: type a new one (decimal such as `-5`, or hexadecimal such as `$1f`) and press <kbd>Enter</kbd>.
+
+### Objects and the cast
+
+Click an object in the variables to inspect it, or use the search field of the **Objects** tab to find objects by name (`ego`, `Rm`…). The inspector shows the object's properties (which you can change in the same way), the classes it descends from, and the methods it defines itself; click a method to break when it starts.
+
+**Cast** lists the actors and props on screen with their position, view, loop, cel, priority and signal. While the game runs, the inspector and the cast are refreshed twice a second.
+
+### Breakpoints
+
+Besides the gutter of the disassembly, the **Breakpoints** tab adds breakpoints by name:
+
+- **Method**: `Rm::init` stops when that method starts. Use the class that defines the method: a room that does not have its own `init` runs the one of `Rm`.
+- **Kernel function**: `DrawPic` stops when the game calls that function of the interpreter.
+- **Selector**: `changeState` stops when a method of that name starts in any object.
+
+Breakpoints are kept for the game between runs, in this browser. A breakpoint at the start of a method is found again by its name after you recompile the script.
+
+### Memory and log
+
+**Memory** shows the free heap and the scripts that are loaded. **Log** collects the warnings of the interpreter (things a game did that the original interpreter would have let pass silently) and the reasons the debugger stopped the game.
+
+### When the game stops with an error
+
+If a script does something the interpreter cannot carry out, the game stops and the screen shows the message and where it happened, for example `Room26::init (Rm) (script 994 @07ee) < …`. **Open debugger** shows the call stack and the variables at that point; **Restart** starts the game again.
+
+## Live editing
+
+The running game uses the resources of the open game, so the game follows your work in the editors.
+
+- **Saved changes** reach the running game at once. Views of actors, fonts, cursors, texts, messages, vocabulary and sounds are read again the next time the game uses them. For a picture, or a view that was added to the background, the game redraws the room's background and its actors.
+- **Unsaved changes** are shown too: a moment after each edit in a view, picture, palette, font, cursor, text, message, vocabulary or sound editor, the running game is given the editor's state. When you undo back to the saved state, save, or close the tab without saving, the game goes back to the saved resource. Switch this off with **Show unsaved editor changes in the running game** in the player settings.
+
+Put the editor and the game side by side, change a cel of the hero's view, and watch the hero change while walking.
+
+### Scripts take effect when they are loaded
+
+Scripts are different. The interpreter loads a script into the game's memory when a room needs it, and the objects of the script then live there. So after **Compile**:
+
+- the running game uses the new code the next time it loads that script, which for a room's script is when you leave the room and enter it again;
+- scripts that stay loaded for the whole game (script 0 and the system classes) are only replaced by a **Restart**.
+
+While the game runs, the script editor shows a reminder with a **Restart game** button, and so does the message that follows a successful compile.
+
+Saving a script's source alone changes nothing in the running game: it runs compiled scripts.

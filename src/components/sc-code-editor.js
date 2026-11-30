@@ -80,7 +80,8 @@ export class CodeEditor extends HTMLElement {
     this.input.readOnly = this._readOnly;
     this.gutter = h('pre', { class: 'ce-gutter', 'aria-hidden': 'true' });
     this.lineMark = h('div', { class: 'ce-current-line' });
-    this.content = h('div', { class: 'ce-content' }, this.lineMark, this.pre, this.input);
+    this.rangeMark = h('div', { class: 'ce-line-range', hidden: true });
+    this.content = h('div', { class: 'ce-content' }, this.rangeMark, this.lineMark, this.pre, this.input);
     this.scroller = h('div', { class: 'ce-scroller' }, this.gutter, this.content);
     this.findBar = this.buildFindBar();
     this.append(this.scroller, this.findBar);
@@ -93,6 +94,7 @@ export class CodeEditor extends HTMLElement {
       if (document.activeElement === this.input) this.onCursorMoved();
     });
     this.update();
+    this.paintRange();
   }
 
   disconnectedCallback() {
@@ -136,6 +138,28 @@ export class CodeEditor extends HTMLElement {
     this.input.setSelectionRange(offset, offset + length);
     this.revealOffset(offset);
     this.onCursorMoved();
+  }
+
+  /**
+   * Marks a block of lines (1-based, inclusive) with a background, e.g. the method a debugger is in.
+   * Call without arguments to clear it. The caret and the focus stay where they are.
+   */
+  highlightLines(from = 0, to = from) {
+    this._range = from > 0 ? [from, Math.max(from, to)] : null;
+    if (this._built) this.paintRange();
+  }
+
+  paintRange() {
+    const range = this._range;
+    this.rangeMark.hidden = !range;
+    if (!range) return;
+    this.rangeMark.style.translate = `0 ${(range[0] - 1) * LINE_HEIGHT}px`;
+    this.rangeMark.style.height = `${(range[1] - range[0] + 1) * LINE_HEIGHT}px`;
+  }
+
+  /** Scrolls a 1-based line into view without moving the caret or taking the focus. */
+  revealLine(line) {
+    if (this._built) this.revealOffset(this.offsetOf(line));
   }
 
   /** @returns {{line: number, col: number, offset: number}} 1-based */

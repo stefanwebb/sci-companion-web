@@ -8,9 +8,31 @@ SCI Companion for the web needs no server code: everything happens in the browse
 
 ## GitHub Pages
 
-The repository's workflow, `.github/workflows/pages.yml`, publishes the app on every push to `main`. It installs dependencies, runs the tests, builds with Greenwood, and deploys `public/` with GitHub's Pages actions. The site is at `https://<owner>.github.io/<repository>/`; for this repository that is [stefanwebb.github.io/sci-companion-web](https://stefanwebb.github.io/sci-companion-web/).
+The published app changes only when a release is made. Three workflows in `.github/workflows/` do the work:
 
-To use it in a fork, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow can also be run by hand from the Actions tab.
+| Workflow | Runs on | Does |
+| --- | --- | --- |
+| `ci.yml` | every push to `main` and every pull request | installs dependencies, runs the tests and a trial build; publishes nothing |
+| `release.yml` | a pushed version tag (`vX.Y.Z`) | checks the tag against `package.json`, runs the tests, creates a GitHub release with `RELEASE.md` as its notes |
+| `pages.yml` | after `release.yml` succeeds | builds the tagged commit with Greenwood and deploys `public/` with GitHub's Pages actions |
+
+The site is at `https://<owner>.github.io/<repository>/`; for this repository that is [stefanwebb.github.io/sci-companion-web](https://stefanwebb.github.io/sci-companion-web/).
+
+## Making a release
+
+A release is a commit that sets the version in `package.json`, adds a section to `CHANGELOG.md` and writes that section to `RELEASE.md`, tagged `vX.Y.Z` and pushed with its tag:
+
+```sh
+npm version 0.2.0 --no-git-tag-version      # package.json and package-lock.json
+# edit CHANGELOG.md and RELEASE.md
+git commit -am "Release v0.2.0: summary"
+git tag -a v0.2.0 HEAD -m "summary"
+git push origin main --follow-tags
+```
+
+In Claude Code the skills `/patch`, `/release` and `/major-release` (in `.claude/skills/`) do these steps for a patch, minor or major version. To publish an existing release again, run the Pages workflow by hand and name the tag: `gh workflow run pages.yml -f tag=v0.2.0`.
+
+To use this in a fork, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 
 ## Serving from a sub-path
 

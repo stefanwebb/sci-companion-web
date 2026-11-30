@@ -1,16 +1,32 @@
 // Source editor for script files (.sc), headers (.sh/.shm/.shp) and other text files in the project.
 // For a script source it can also show the disassembly of the compiled resource alongside.
 
-import { h, button, fill, shortcutLabel } from '../../app/dom.js';
-import { toast } from '../../app/dialogs.js';
+import { h, button, fill, icon, shortcutLabel } from '../../app/dom.js';
+import { toast, confirmDialog } from '../../app/dialogs.js';
 import { bytesToString, stringToBytes } from '../../lib/core/stream.js';
 import { ResourceType } from '../../lib/core/resource-types.js';
 import { tokenize, detectLanguage } from '../../lib/script/syntax/lexer.js';
 import { disassembleScript } from '../../lib/script/disassembler.js';
 import { getLookups, scriptNumberOfSource, tokenizeDisassembly } from '../../app/script-project.js';
 import { buildHooks } from '../../app/build-hooks.js';
+import { runningGame } from '../../app/running-game.js';
 import { getScriptOutline } from '../../lib/script/compiler/outline.js';
+import { readableSourceStatus, SOURCE_REPOSITORY } from '../../lib/script/readable-sources.js';
 import '../sc-code-editor.js';
+
+const REPOSITORY_HOST = SOURCE_REPOSITORY.url.replace(/^https:\/\//, '');
+const getReadableScripts = (workspace) => import('../../app/readable-sources.js').then((m) => m.getReadableScripts(workspace));
+
+/** Badge for a source installed from the readable-sources repository: where it is from and whether it was verified. */
+function readableBadge(status) {
+  const verified = status.status === 'verified';
+  return h('span', {
+    class: `badge verdict ${verified ? 'exact' : 'close'}`,
+    title: verified
+      ? `Readable source from ${REPOSITORY_HOST} (${status.folder}). It agrees with the game's compiled script.`
+      : `Readable source from ${REPOSITORY_HOST} (${status.folder}). It DIFFERS from the game's compiled script: ${status.differences.join('; ')}`,
+  }, verified ? `${status.folder} · verified` : `${status.folder} · differs from the game's script`);
+}
 
 const SCRIPT_FILE = /\.(sc|sh|shm|shp)$/i;
 
@@ -53,20 +69,43 @@ export class ScriptEditor extends HTMLElement {
     this.disasm = null;
     this.split = h('div', { class: 'script-split' }, this.code);
     const canCompile = this.scriptNumber !== null;
+    /** Set when this file was installed as a readable source for a real game's script. */
+    this.readable = /\.sc$/i.test(this.path) ? readableSourceStatus(game, this.path) : null;
+    // While the game runs: scripts are not picked up at once like other resources, so say when they are.
+    this.liveNote = h('div', { class: 'live-note', hidden: true },
+      icon('play'),
+      h('span', null, canCompile
+        ? 'The game is running. It uses this script as compiled: compile it, then enter the room again (the script is loaded then) or restart the game.'
+        : 'The game is running. Scripts that use this file pick up changes when they are compiled again and next loaded, or after a restart.'),
+      button('Restart game', { iconName: 'refresh', onclick: () => runningGame.restart() }));
+    this._liveUnsubscribe = runningGame.subscribe(() => this.syncLiveNote());
+    this.syncLiveNote();
     fill(this,
       h('div', { class: 'toolbar' },
         this.saveButton,
-        canCompile && buildHooks.compile && button('Compile', { iconName: 'build', variant: 'primary', title: `Save and compile this script (${shortcutLabel('B')})`, onclick: () => this.compile() }),
+        // A readable source of a real game is for reading: compiling stays possible, but is not the main action.
+        canCompile && buildHooks.compile && button('Compile', { iconName: 'build', variant: this.readable ? '' : 'primary', title: `Save and compile this script (${shortcutLabel('B')})`, onclick: () => this.compile() }),
         canCompile && buildHooks.compileAll && button('Compile all', { title: 'Compile every script in the game', onclick: () => buildHooks.compileAll(this.workspace) }),
         canCompile && h('span', { class: 'sep' }),
         canCompile && this.disasmButton,
         button('Find', { iconName: 'search', title: `Find and replace (${shortcutLabel('F')})`, onclick: () => this.code.openFind() }),
         this.outline,
         h('span', { class: 'spacer' }),
+        this.readable && readableBadge(this.readable),
         canCompile && h('span', { class: 'badge' }, `script ${this.scriptNumber}`),
-        this.position),
+        this.position,
+        this.liveNote),
       this.split);
     if (tab.options?.line) queueMicrotask(() => this.code.goTo(tab.options.line, tab.options.col ?? 1));
+  }
+
+  syncLiveNote() {
+    if (this.liveNote) this.liveNote.hidden = !(this.isScript && runningGame.engineFor(this.game));
+  }
+
+  disconnectedCallback() {
+    this._liveUnsubscribe?.();
+    this._liveUnsubscribe = null;
   }
 
   fillOutline() {
@@ -109,8 +148,16 @@ export class ScriptEditor extends HTMLElement {
   }
 
   async compile() {
-    this.save();
     if (!buildHooks.compile) return;
+    // A readable source is a reference for the game's original script: compiling it replaces that script.
+    if (this.readable && !this.compileConfirmed) {
+      const ok = await confirmDialog('Compile this script?',
+        `${this.path} was installed from ${REPOSITORY_HOST} as a readable reference for the game's original script ${this.scriptNumber}. Compiling replaces the original script with newly compiled code.`,
+        { okLabel: 'Compile anyway', danger: true });
+      if (!ok) return;
+      this.compileConfirmed = true;
+    }
+    this.save();
     await buildHooks.compile(this.workspace, this.path, this);
     if (this.disasm) this.renderDisassembly();
   }
@@ -185,13 +232,25 @@ export class DisassemblyViewer extends HTMLElement {
     this.code = document.createElement('sc-code-editor');
     this.code.readOnly = true;
     this.code.tokenizer = tokenizeDisassembly;
+    // Readable sources were installed, but the one for this script did not match it: say so.
+    const readable = readableSourceStatus(game, tab.number);
+    const differs = readable && !readable.file && readable.status === 'different';
     fill(this,
       h('div', { class: 'toolbar' },
         h('strong', null, `Script ${tab.number}`),
         h('span', { class: 'badge' }, 'disassembly'),
-        h('span', { class: 'hint' }, 'This script has no source file in src/.'),
+        differs
+          ? h('span', { class: 'hint', title: readable.differences.join('; ') }, `The readable source in ${readable.folder} differs from this script (${readable.differences[0] ?? 'see the output pane'}), so it was not installed.`)
+          : h('span', { class: 'hint' }, 'This script has no source file in src/.'),
         h('span', { class: 'sep' }),
         buildHooks.decompile && button('Decompile to source…', { iconName: 'code', variant: 'primary', title: 'Reconstruct script source from the compiled code', onclick: () => buildHooks.decompile(this.workspace, tab.number) }),
+        button(readable ? 'Readable scripts…' : 'Get readable scripts…', {
+          iconName: 'book',
+          title: readable
+            ? `The readable sources installed from ${REPOSITORY_HOST}, and how well they match`
+            : `Download annotated sources for this game from ${REPOSITORY_HOST}`,
+          onclick: () => getReadableScripts(this.workspace),
+        }),
         button('Find', { iconName: 'search', onclick: () => this.code.openFind() }),
         h('span', { class: 'spacer' })),
       h('div', { class: 'script-split' }, this.code));

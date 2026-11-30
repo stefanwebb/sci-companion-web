@@ -69,6 +69,15 @@
     background: color-mix(in srgb, var(--text) 5%, transparent);
     pointer-events: none;
   }
+  & .ce-line-range {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    background: var(--accent-soft);
+    box-shadow: inset 2px 0 0 var(--accent);
+    pointer-events: none;
+  }
   & .ce-line-marker {
     position: absolute;
     left: 2px;

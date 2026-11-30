@@ -164,6 +164,7 @@ export class FontEditor extends ResourceEditor {
   activate() { if (this._onPaste) document.addEventListener('paste', this._onPaste); }
   deactivate() { document.removeEventListener('paste', this._onPaste); }
   disconnectedCallback() {
+    super.disconnectedCallback();
     this.deactivate();
     this._resize?.disconnect();
   }

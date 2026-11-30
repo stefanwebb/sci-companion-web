@@ -19,6 +19,7 @@ src/
     convert/            export and import formats, shared by the app and the CLI
     image/              PNG, TIFF and GIF encoders and decoders, no canvas needed
     project/            game management: new game from template, delete/duplicate/renumber rules, zip, audio clips
+    engine/             the interpreter that runs games: virtual machine, kernel, graphics, sound, parser, debugger
   styles/               global CSS (design tokens, controls, per-editor sheets)
   assets/templates/     generated packs (zips as base64 JSON) of the template games, samples and headers
 vendor/scicompanion/    files copied from the original distribution
@@ -45,6 +46,21 @@ The UI is custom elements in the light DOM, styled by global CSS. Each resource 
 ## The command line
 
 Commands register with `defineCommand()` (`cli/registry.js` documents the spec), one module per group in `cli/commands/`. A command declares whether it reads or writes the game; for writes, `cli/main.js` saves the game's pending changes after the command runs, with atomic writes, `--dry-run` and `--backup`. `run(ctx)` returns `{ data, text?, ok? }`: `data` is the `--json` output and `text` the human rendering.
+
+## The interpreter
+
+`src/lib/engine/` runs SCI0 to SCI1.1 games. Like the rest of `src/lib/` it has no DOM, timers or clock of its own: a host creates `new Engine(game, options)`, calls `engine.advance(ms)` to let game time pass, feeds `engine.input`, and shows `engine.frame()`. The app's player drives it from animation frames with a Web Audio output; the `run` command and the tests drive it in a loop with no audio device. Because time is game time, a run with the same input is the same every time.
+
+| Part | What it is |
+| --- | --- |
+| `heap.js`, `scripts.js`, `vm.js` | One 64K heap with 16-bit pointers, as in Sierra's interpreter; script loading and relocation; the bytecode interpreter. Calls are frames on an explicit stack, so the machine can stop between any two instructions. |
+| `kernel/` | The kernel functions scripts call, one module per area. A function that calls back into script code, or waits, is a generator. |
+| `gfx/`, `sound/`, `parser/`, `pathing/`, `message.js` | Ports of ScummVM's SCI engine: screen, ports and windows, pictures, views, animation, transitions, palettes, menus and controls; music sequencing with AdLib (an OPL2 emulator), PCjr and PC speaker drivers and digital audio; the text parser; polygon pathfinding; messages. |
+| `engine.js` | The host API: clock, input, frames, save states, restart, breakpoints and stepping. |
+| `debugger.js` | A paused game as plain data: call stack with names, disassembly, variables, objects, cast. |
+| `live.js`, `resources.js` | Resources are read from the open game each time they are used, and editors can supply unsaved bytes, so edits show in the running game; the background is rebuilt the way the game drew it. |
+
+A save state is the heap plus each module's `saveState()`. The game's own Save and Restore use the same state, stored as a file among the files the game writes, which the host keeps apart from the game folder.
 
 ## Template games
 

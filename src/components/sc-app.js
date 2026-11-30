@@ -5,6 +5,8 @@ import { workspace, store } from '../app/workspace.js';
 import { showMenu, toast, confirmDialog, showDialog, alertDialog } from '../app/dialogs.js';
 import { filesFromDrop, supportsDirectoryPicker } from '../app/fs-access.js';
 import { createEditorElement } from '../app/editors.js';
+import { runningGame } from '../app/running-game.js';
+import { createSplitter } from '../app/splitter.js';
 import '../app/register-editors.js';
 import './sc-welcome.js';
 import './sc-explorer.js';
@@ -19,6 +21,8 @@ export class App extends HTMLElement {
     workspace.addEventListener('output', (e) => this.renderOutput(e.detail));
     workspace.addEventListener('saved', () => this.renderStatus());
     workspace.addEventListener('game-change', () => this.renderStatus());
+    // The Run button says whether the game is running.
+    runningGame.subscribe(() => { if (workspace.game) this.renderGameBar(); });
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
     window.addEventListener('beforeunload', (e) => {
       if (workspace.hasDirtyTabs) e.preventDefault();
@@ -67,6 +71,19 @@ export class App extends HTMLElement {
         button('', { iconName: 'close', variant: 'ghost', title: 'Hide output', onclick: () => this.toggleOutput(false) })),
       this.outputList);
     this.workbench = h('div', { class: 'workbench' }, this.tabstrip, this.panels, this.outputPane);
+    // The running game is docked beside the editors (see runGame()); the player is loaded when first used.
+    this.player = null;
+    this.playerWidth = Number(localStorage.getItem('sci-player-width')) || Math.round(Math.min(Math.max(innerWidth * 0.45, 420), 760));
+    this.playerSlot = h('div', { class: 'player-slot', hidden: true });
+    this.playerSplitter = createSplitter({
+      label: 'Resize the game panel',
+      getSize: () => this.playerSlot.offsetWidth,
+      setSize: (width) => this.setPlayerWidth(width),
+      onDone: () => localStorage.setItem('sci-player-width', String(this.playerWidth)),
+    });
+    this.playerSplitter.hidden = true;
+    this.split = h('div', { class: 'workspace-split' }, this.workbench, this.playerSplitter, this.playerSlot);
+    this.setPlayerWidth(this.playerWidth);
     this.welcome = h('sc-welcome');
     this.main = h('main', null);
     this.statusLeft = h('span', { class: 'status-left' });
@@ -89,9 +106,13 @@ export class App extends HTMLElement {
       this.gameTitle.hidden = true;
       clear(this.gameActions);
       this.renderStatus();
+      this.showPlayer(false);
       return;
     }
-    this.main.replaceChildren(this.workbench);
+    // Another game was opened: the player stops the old one itself (it runs one Game object); a stopped
+    // player has nothing to show.
+    if (this.player && !runningGame.engineFor(game)) this.showPlayer(false);
+    this.main.replaceChildren(this.split);
     this.gameTitle.hidden = false;
     this.renderGameBar();
     this.renderTabs();
@@ -103,7 +124,15 @@ export class App extends HTMLElement {
     const game = workspace.game;
     document.title = `${game.name} – SCI Companion`;
     fill(this.gameTitle, h('strong', null, game.name), h('span', { class: 'badge' }, game.versionLabel));
-    fill(this.gameActions, 
+    const running = Boolean(runningGame.engineFor(game));
+    fill(this.gameActions,
+      button(running ? 'Game' : 'Run', {
+        iconName: 'play',
+        variant: running ? '' : 'primary',
+        pressed: running ? this.playerShown : undefined,
+        title: running ? `The game is running: ${this.playerShown ? 'hide' : 'show'} it (F5 goes to it)` : 'Run the game here, beside the editors (F5)',
+        onclick: () => (running && this.playerShown ? this.showPlayer(false) : this.runGame()),
+      }),
       supportsDirectoryPicker && button(workspace.linkedFolderName ? 'Save to folder' : 'Save to folder…', {
         iconName: 'save',
         title: workspace.linkedFolderName ? `Write changes to "${workspace.linkedFolderName}"` : 'Choose a folder on disk to write the game to',
@@ -124,7 +153,14 @@ export class App extends HTMLElement {
   }
 
   showGameMenu(anchor) {
+    const hasReadable = workspace.game.hasFile('src/readable-sources.json');
+    const running = Boolean(runningGame.engineFor(workspace.game));
     showMenu(anchor, [
+      { label: running ? 'Go to the running game' : 'Run game', icon: 'play', shortcut: 'F5', onclick: () => this.runGame() },
+      running && { label: 'Restart game', icon: 'refresh', onclick: () => runningGame.restart() },
+      running && { label: 'Stop game', icon: 'stop', onclick: () => this.player?.stop() },
+      { label: 'Debugger', icon: 'bug', onclick: () => this.runGame({ debug: true }) },
+      '-',
       { label: 'Game properties…', icon: 'info', onclick: () => this.showGameProperties() },
       supportsDirectoryPicker && { label: 'Save to a different folder…', icon: 'folder', onclick: () => this.guard(workspace.saveToFolder({ chooseNew: true })) },
       { label: 'Export zip', icon: 'download', onclick: () => this.guard(workspace.exportZip()) },
@@ -132,6 +168,9 @@ export class App extends HTMLElement {
       { label: 'Save all open editors', icon: 'save', shortcut: shortcutLabel('⇧S'), onclick: () => this.saveAll() },
       { label: 'Compile all scripts', icon: 'build', onclick: () => import('../app/build.js').then((m) => m.compileAllScripts(workspace)) },
       { label: 'Decompile scripts without source…', icon: 'code', onclick: () => import('../app/build.js').then((m) => m.decompileGame(workspace)) },
+      // Annotated sources for real Sierra games, from github.com/sluicebox/sci-scripts.
+      { label: hasReadable ? 'Readable scripts…' : 'Get readable scripts…', icon: 'book', onclick: () => import('../app/readable-sources.js').then((m) => m.getReadableScripts(workspace)) },
+      hasReadable && { label: 'Remove readable sources…', icon: 'trash', onclick: () => import('../app/readable-sources.js').then((m) => m.removeReadableScripts(workspace)) },
       '-',
       { label: 'Find in files…', icon: 'search', shortcut: shortcutLabel('⇧F'), onclick: () => workspace.openTool('find', 'Find in files') },
       { label: 'Compact resource packages', icon: 'box', onclick: () => this.rebuildResources() },
@@ -172,6 +211,51 @@ export class App extends HTMLElement {
       game.name = name;
       this.renderGameBar();
     }
+  }
+
+  // ---- running the game -----------------------------------------------------------------------
+
+  get playerShown() { return !this.playerSlot.hidden; }
+
+  /**
+   * "Run": shows the game panel beside the editors and starts the game there (or goes to it when it is
+   * already running; a paused game continues).
+   * @param {{debug?: boolean}} [options] debug: also open the debugger
+   */
+  async runGame({ debug = false } = {}) {
+    if (!workspace.game) return;
+    try {
+      if (!this.player) {
+        // The interpreter is a large module: it is only downloaded when a game is run.
+        await import('./sc-game-player.js');
+        if (!this.player) {
+          this.player = document.createElement('sc-game-player');
+          this.player.addEventListener('close', () => this.showPlayer(false));
+          this.playerSlot.append(this.player);
+        }
+      }
+      this.showPlayer(true);
+      if (debug) await this.player.toggleDebugger(true);
+      await this.player.run();
+    } catch (e) {
+      toast(`The game could not be run: ${e.message}`, 'error');
+      workspace.log(`The game could not be run: ${e.message}`, 'error');
+    }
+  }
+
+  /** Shows or hides the game panel. A hidden game stands still until it is shown again. */
+  showPlayer(show) {
+    this.playerSlot.hidden = !show;
+    this.playerSplitter.hidden = !show;
+    this.split.classList.toggle('with-player', show);
+    this.player?.setShown(show);
+    if (workspace.game) this.renderGameBar();
+  }
+
+  setPlayerWidth(width) {
+    const max = Math.max(360, (this.split.clientWidth || innerWidth) - 420);
+    this.playerWidth = Math.round(Math.max(360, Math.min(max, width)));
+    this.split.style.setProperty('--player-width', `${this.playerWidth}px`);
   }
 
   /** Rewrites every package from scratch, dropping stale copies of resources (SCICompanion's "Rebuild resources"). */
@@ -334,6 +418,12 @@ export class App extends HTMLElement {
   onKeyDown(event) {
     if (document.querySelector('dialog[open]')) return;
     const tab = workspace.activeTab;
+    // F5 runs the game. With the game's screen focused the key never gets here: there it is the game's.
+    if (event.key === 'F5' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && workspace.game) {
+      event.preventDefault();
+      this.runGame();
+      return;
+    }
     if (cmdKey(event) && event.shiftKey && event.key.toLowerCase() === 'f' && workspace.game) {
       event.preventDefault();
       workspace.openTool('find', 'Find in files');
@@ -346,6 +436,8 @@ export class App extends HTMLElement {
       return;
     }
     if (!tab?.element) return;
+    // Keys typed in the game panel are not for the editor in the active tab.
+    if (event.target instanceof Element && event.target.closest('sc-game-player')) return;
     const inText = event.target instanceof HTMLElement && event.target.matches('input, textarea, select, [contenteditable]');
     if (tab.element.handleKey?.(event, { inText })) {
       event.preventDefault();

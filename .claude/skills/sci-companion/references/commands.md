@@ -18,11 +18,12 @@ Run from the repository root as `node cli/sci.js <command> …`. Every command a
 - **Inspect**: `info`, `list`, `files`, `formats`, `validate`
 - **Resources**: `extract`, `import`
 - **Graphics**: `view info`, `view set-placement`, `pic info`, `pic commands`, `pic truncate`, `font info`, `cursor info`, `palette info`, `palette set`
-- **Scripts**: `compile`, `decompile`, `disasm`, `outline`, `find`, `new-script`, `convert-syntax`
+- **Scripts**: `compile`, `decompile`, `disasm`, `outline`, `find`, `new-script`, `convert-syntax`, `sources find`, `sources folders`, `sources install`, `sources status`, `sources remove`
 - **Text, messages & vocabulary**: `text show`, `text set`, `text add`, `text delete`, `message list`, `message add`, `message set`, `message delete`, `message define`, `vocab list`, `vocab lookup`, `vocab add`, `vocab remove`, `vocab synonym`, `vocab rename`, `vocab class`, `said check`
 - **Sound**: `sound info`, `sound set-loop`, `sound cue add`, `sound cue set`, `sound cue delete`, `sound channel on`, `sound channel off`, `sound channel set`, `sound channel delete`, `sound sample import`, `sound sample remove`
 - **Audio**: `audio list`, `audio extract`, `audio add`, `audio replace`, `audio delete`
 - **Project**: `new-game`, `new`, `delete`, `rename`, `renumber`, `duplicate`, `rebuild`, `name`, `patch-files`, `ini get`, `ini set`, `ini delete`, `ini list`, `zip`, `unzip`
+- **Run**: `run`
 
 ## Inspect
 
@@ -636,6 +637,147 @@ Examples:
 ```
 sci-companion convert-syntax
 sci-companion convert-syntax --backup --json
+```
+
+### sources find
+
+Find the folder of sluicebox/sci-scripts whose readable sources match this game
+
+```
+sci-companion sources find [--names] [--max N] [--full N] [--from DIR]
+```
+
+For a real Sierra game (no src/ folder): looks up annotated, decompiled sources in https://github.com/sluicebox/sci-scripts.
+Folders are ranked by what the game says about itself (the game object in script 0, the VERSION file, version strings),
+then VERIFIED against the compiled scripts: a sample of scripts first, then every script of the folders that pass.
+Verdicts: exact (the folder has exactly the game's scripts and all agree), close (most agree: another release, or a
+patched game; the scripts that differ are listed), none. Downloads from api.github.com (one request) and
+raw.githubusercontent.com; nothing is written. Exit code 1 when no folder matches.
+
+Reads the game folder.
+
+Options:
+
+- `--names` Rank by name only: no downloads beyond the folder list, no verdicts
+- `--max <number>` How many folders to sample (default 6)
+- `--full <number>` How many folders to compare completely (default 3)
+- `--from <string>` Read the repository from a local copy (a clone of sluicebox/sci-scripts, or a folder holding game folders) instead of github.com
+
+Examples:
+
+```
+sci-companion sources find -g ~/games/kq4
+sci-companion sources find --json
+sci-companion sources find --names
+```
+
+### sources folders
+
+List the game folders of sluicebox/sci-scripts
+
+```
+sci-companion sources folders [QUERY...] [--from DIR]
+```
+
+One request to api.github.com (anonymous clients get 60 an hour). QUERY words filter by folder name or game title.
+
+Doesn't open a game.
+
+Arguments:
+
+- `QUERY` Words that must all occur in the folder name or the game title
+
+Options:
+
+- `--from <string>` Read the repository from a local copy (a clone of sluicebox/sci-scripts, or a folder holding game folders) instead of github.com
+
+Examples:
+
+```
+sci-companion sources folders
+sci-companion sources folders kq4
+sci-companion sources folders quest glory dos --json
+```
+
+### sources install
+
+Download readable sources for a real game and put them in src/
+
+```
+sci-companion sources install [FOLDER] [--all] [--sco] [--overwrite] [--from DIR]
+```
+
+Downloads a folder of https://github.com/sluicebox/sci-scripts (FOLDER, e.g. kq4-dos-1.006.004; without it the best match
+of "sources find"), compares every source with the game's compiled script, and writes the ones that agree to
+src/<Name>.sc with their names in game.ini, the way the project keeps sources. Script resources are not touched and
+nothing is compiled. A script whose source differs is left without one (its name is still set) unless --all.
+Scripts that already have a source are left alone unless --overwrite. What was done is recorded in
+src/readable-sources.json, which "sources remove" undoes. Fails, changing nothing, when the folder does not match
+the game or a download fails. --sco also downloads the .sco object files (only needed to recompile).
+
+Changes the game folder (honours --dry-run and --backup).
+
+Arguments:
+
+- `FOLDER` Folder of the repository (default: auto-detect)
+
+Options:
+
+- `--all` Also install sources that differ from the game's compiled script (they are marked in the record)
+- `--sco` Also download the .sco object files of the scripts that agree
+- `--overwrite` Replace source files the game already has
+- `--from <string>` Read the repository from a local copy (a clone of sluicebox/sci-scripts, or a folder holding game folders) instead of github.com
+
+Examples:
+
+```
+sci-companion sources install -g ~/games/kq4
+sci-companion sources install kq4-dos-1.006.004
+sci-companion sources install --dry-run --json
+```
+
+### sources status
+
+Show which readable sources are installed in the game, and how well they matched
+
+```
+sci-companion sources status
+```
+
+Reads src/readable-sources.json, the record "sources install" keeps: the folder, the revision, the verdict,
+and per script whether its source was verified, differs, or was left alone.
+
+Reads the game folder.
+
+Examples:
+
+```
+sci-companion sources status
+sci-companion sources status --json
+```
+
+### sources remove
+
+Remove the readable sources "sources install" wrote
+
+```
+sci-companion sources remove [--force]
+```
+
+Deletes the files listed in src/readable-sources.json and takes the script names it added out of game.ini.
+A source that was edited since is kept (with its name) unless --force.
+
+Changes the game folder (honours --dry-run and --backup).
+
+Options:
+
+- `--force` Also delete sources that were edited after they were installed
+
+Examples:
+
+```
+sci-companion sources remove
+sci-companion sources remove --dry-run
 ```
 
 ## Text, messages & vocabulary
@@ -1906,4 +2048,59 @@ Examples:
 
 ```
 sci-companion unzip kq4.zip games/kq4
+```
+
+## Run
+
+### run
+
+Run the game headless for a while, with scripted input, screenshots and save states
+
+```
+sci-companion run [--seconds N] [--do "T ACTION"]... [--input FILE] [--screenshot FILE] [--out DIR] [--saves DIR] [--wav FILE] [--break WHERE]...
+```
+
+Plays the game on the built-in interpreter (SCI0 to SCI1.1) for --seconds of game time, as fast as the
+machine allows, and reports the state it ended in: status, room number, free heap, warnings, and on a script
+error the message and the call stack. The same input always gives the same run.
+
+Input is a script of timed actions, given with --do (repeatable) and/or --input FILE (one action per line):
+  T key NAME        press a key: Enter, Escape, ArrowUp, F5, Tab, a ... with ctrl+ / alt+ / shift+ prefixes
+  T type TEXT       type TEXT and press Enter          T text TEXT     type TEXT without Enter
+  T click X Y       left click at X Y (0-319, 0-199); append "right" or "middle" for the other buttons
+  T move X Y        move the mouse
+  T shot FILE       write a screenshot (PNG)           T save FILE     write a save state
+  T load FILE       continue from a save state         T quit          ask the game to quit
+T is game time in seconds; +N means N seconds after the previous action. Files are written to --out.
+
+The game folder is never written to. Saved games and other files the game writes are kept in memory, or in
+--saves DIR (read at the start, so a later run finds them). --break stops the run at a breakpoint and prints
+the stack, the code and the variables there: Object::method, SCRIPT:OFFSET, kernel:Name or selector:name.
+
+Reads the game folder.
+
+Options:
+
+- `-s, --seconds <number>` Game time to run for (default 10)
+- `--do <string>` A timed action, e.g. "3 key Enter" or "5 type look" (may be repeated) (repeatable)
+- `-i, --input <string>` A file of timed actions, one per line
+- `--screenshot <string>` Write the screen at the end of the run as a PNG
+- `--scale <number>` Enlarge screenshots this many times (1-8) (default 1)
+- `-o, --out <string>` Folder for screenshots and save states named by actions (default .)
+- `--saves <string>` Folder for the files the game writes (saved games...); kept between runs
+- `--state <string>` Start from a save state instead of the beginning
+- `--save-state <string>` Write a save state at the end of the run
+- `--wav <string>` Record the sound of the run as a WAV file
+- `--driver <string>` Music device: adlib, pcjr, pcspeaker, none (default adlib)
+- `--break <string>` Stop at Object::method, SCRIPT:OFFSET, kernel:Name or selector:name (may be repeated) (repeatable)
+- `--seed <number>` Random number seed (a run is repeatable for a given seed)
+
+Examples:
+
+```
+sci-companion run --seconds 20 --screenshot title.png
+sci-companion run -s 60 --do "12 key Enter" --do "+30 type look around" --do "+3 shot look.png" --out shots
+sci-companion run -s 30 --input walkthrough.txt --saves saves --save-state end.state
+sci-companion run --state end.state -s 5 --break "Rm::init" --json
+sci-companion run -s 45 --wav intro.wav --driver adlib
 ```

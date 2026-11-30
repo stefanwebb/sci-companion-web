@@ -25,6 +25,7 @@
           "app/saving",
           "app/editors",
           "app/scripts",
+          "app/running-games",
           "app/shortcuts"
         ]
       },

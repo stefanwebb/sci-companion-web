@@ -286,6 +286,7 @@ export class ViewEditor extends ResourceEditor {
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     this.deactivate();
     this._resize?.disconnect();
   }

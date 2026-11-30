@@ -332,6 +332,7 @@ export class PicEditor extends ResourceEditor {
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback();
     this._resize?.disconnect();
   }
 

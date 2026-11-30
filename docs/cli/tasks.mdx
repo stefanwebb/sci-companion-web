@@ -87,6 +87,46 @@ node cli/sci.js find gEgo --whole-word -g "$GAME"
 
 A typical script edit: find the source (`find`, `outline`), edit the `.sc` file, then `compile` that file and fix any reported errors until it exits 0. A failed compile changes nothing in the game.
 
+## Readable scripts for original Sierra games
+
+An original game has no `src/` folder. The repository [sluicebox/sci-scripts](https://github.com/sluicebox/sci-scripts) holds annotated, decompiled sources for more than 300 exact releases, with real names (`gEgo`, `HandsOff`) where `decompile` has to invent them (`global0`, `proc0_8`).
+
+```sh
+node cli/sci.js sources find -g "$GAME"                 # candidates, each verified against the compiled scripts
+node cli/sci.js sources install -g "$GAME"              # download the best match into src/ (or name a FOLDER)
+node cli/sci.js sources status -g "$GAME"               # what is installed, and which scripts did not match
+node cli/sci.js sources remove -g "$GAME"               # undo it
+```
+
+`sources find` ranks the folders by what the game says about itself (the game object in script 0, the `VERSION` file) and then compares them with the compiled scripts. Each folder gets a verdict:
+
+| Verdict | Meaning |
+| --- | --- |
+| `exact` | The folder has exactly the game's scripts and every one agrees. |
+| `close` | Most scripts agree: another release, or a game with patch files. The scripts that differ are listed. |
+| `none` | Not this game. |
+
+`sources install` writes the sources that agree to `src/<Name>.sc`, their names to `game.ini`, and a record to `src/readable-sources.json`. A script whose source differs gets none (add `--all` to install it anyway, marked as different). The game's script resources are never changed or compiled. The sources are a reference to read and search; add `--sco` if you also want the object files needed to recompile.
+
+The commands download from `api.github.com` (one request for the folder list) and `raw.githubusercontent.com`. Offline, pass `--from DIR` with a local clone of the repository.
+
+## Run a game
+
+`run` plays the game on the built-in interpreter without a window, for a stretch of game time, and reports where it ended up. Input is a script of timed actions. The game folder is only read.
+
+```sh
+node cli/sci.js run -g "$GAME" --seconds 20 --screenshot title.png --scale 2     # what is on screen after 20 s
+node cli/sci.js run -g "$GAME" -s 60 --do "12 key Enter" --do "+30 type look around" \
+     --do "+3 shot look.png" --out shots                                           # keys, typed commands, screenshots
+node cli/sci.js run -g "$GAME" -s 30 --input walkthrough.txt --saves saves --save-state end.state
+node cli/sci.js run -g "$GAME" --state end.state -s 5 --break "Rm::init" --json   # stop in a method: stack, code, variables
+node cli/sci.js run -g "$GAME" -s 45 --wav intro.wav                              # record the music
+```
+
+Actions are `T key NAME`, `T type TEXT` (with Enter), `T text TEXT`, `T click X Y [right|middle]`, `T move X Y`, `T shot FILE`, `T save FILE`, `T load FILE` and `T quit`. `T` is game time in seconds; `+N` means N seconds after the previous action. Coordinates are game pixels (0-319, 0-199).
+
+A run is repeatable: the same game, input and `--seed` give the same result, so a screenshot or `--json` output can be compared between two versions of a game. The exit code is 1 when a script error stops the game; the message and the call stack are printed. Saved games and other files the game writes stay in memory unless you pass `--saves DIR`.
+
 ## Projects
 
 ```sh

@@ -18,7 +18,7 @@ icon: "triangle-exclamation"
     Sounds hold separate channel sets per sound device. MIDI export picks General MIDI, else MT-32, else AdLib. SCI0 sounds have no General MIDI part, so you get MT-32 program numbers, which play the wrong instruments on a GM synth. `sound info` lists the devices; pass `--device gm|mt32|adlib|pcspeaker|tandy`.
   </Accordion>
   <Accordion title="Original Sierra games">
-    They have no `game.ini` and no source. Decompiled source of a demo may not recompile when the demo lacks the selector-name vocabulary (you will see names like `sel_58`); that is a property of the data.
+    They have no `game.ini` and no source. `sources install` fetches readable sources for most releases (see [Common tasks](/cli/tasks)); `decompile` works for any. Decompiled source of a demo may not recompile when the demo lacks the selector-name vocabulary (you will see names like `sel_58`); that is a property of the data.
   </Accordion>
   <Accordion title="Script numbers">
     A script's number lives in its source (`(script# N)`). `renumber` and `duplicate` of a script resource don't edit the source, so update it if the source will be recompiled.

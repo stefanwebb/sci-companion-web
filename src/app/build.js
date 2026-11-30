@@ -1,6 +1,6 @@
 // Compile / decompile commands: glue between the workspace UI and the (lazily loaded) script tools.
 
-import { h } from './dom.js';
+import { h, button } from './dom.js';
 import { toast, formDialog, confirmDialog, showDialog } from './dialogs.js';
 import { buildHooks } from './build-hooks.js';
 import { resetLookups, findScriptSource } from './script-project.js';
@@ -8,6 +8,7 @@ import { registerCreateAction } from './resource-actions.js';
 import { ResourceType } from '../lib/core/resource-types.js';
 import { bytesToString, stringToBytes } from '../lib/core/stream.js';
 import { convertNewGameSyntax } from '../lib/project/new-game.js';
+import { runningGame } from './running-game.js';
 
 const loadCompiler = () => import('../lib/script/compiler/index.js');
 
@@ -23,6 +24,24 @@ export function getSystemIncludes(workspace) {
   // Don't cache a failed download.
   includesPromise.catch(() => { includesPromise = null; });
   return includesPromise;
+}
+
+/** When a compiled script reaches a game that is running; shared by the messages and the script editor's note. */
+const SCRIPT_LIVE_NOTE = 'The running game uses a newly compiled script the next time it loads that script (when you enter the room again), or after a restart.';
+
+/**
+ * A toast for a successful compile. While the game runs it also says when the new code takes effect and
+ * offers to restart the game.
+ */
+function compiledToast(workspace, message, ms) {
+  if (!runningGame.engineFor(workspace.game)) {
+    toast(message, 'success', ms);
+    return;
+  }
+  workspace.log(SCRIPT_LIVE_NOTE);
+  toast(h('div', { class: 'toast-action' },
+    h('span', null, `${message} ${SCRIPT_LIVE_NOTE}`),
+    button('Restart game', { iconName: 'refresh', onclick: () => runningGame.restart() })), 'success', 12000);
 }
 
 function logErrors(workspace, errors) {
@@ -58,7 +77,7 @@ export async function compileFile(workspace, path, editor = null) {
     await workspace.persistNow();
     const size = result.outputs.script.length + (result.outputs.heap?.length ?? 0);
     workspace.log(`Compiled ${path} to script ${result.scriptNumber} (${size} bytes) in ${Math.round(performance.now() - started)} ms.`, 'success');
-    toast(`Compiled script ${result.scriptNumber}.`, 'success', 1800);
+    compiledToast(workspace, `Compiled script ${result.scriptNumber}.`, 1800);
     return true;
   } catch (e) {
     workspace.log(`Compiler failure on ${path}: ${e.message}`, 'error');
@@ -69,6 +88,10 @@ export async function compileFile(workspace, path, editor = null) {
 /** Compiles every script of the game in dependency order. @returns {Promise<boolean>} success */
 export async function compileAllScripts(workspace) {
   const game = workspace.game;
+  // Readable sources of a real game are a reference for its original scripts, not a project to build.
+  if (game.hasFile('src/readable-sources.json') && !(await confirmDialog('Compile all scripts?',
+    'This game has readable sources installed as a reference for its original scripts. Compiling replaces those original scripts with newly compiled ones.',
+    { okLabel: 'Compile anyway', danger: true }))) return false;
   // Unsaved editor text would be ignored by the compiler: save script tabs first.
   for (const tab of workspace.tabs) {
     if (tab.dirty && tab.kind === 'file' && /\.(sc|sh|shm|shp)$/i.test(tab.path)) tab.element?.save?.();
@@ -87,7 +110,8 @@ export async function compileAllScripts(workspace) {
     const seconds = ((performance.now() - started) / 1000).toFixed(1);
     if (ok) workspace.log(`Compiled ${results.length} scripts in ${seconds} s.`, 'success');
     else workspace.log(`Compile all finished in ${seconds} s: ${failed} of ${results.length} scripts have errors.`, 'error');
-    toast(ok ? `Compiled ${results.length} scripts.` : `${failed} script${failed === 1 ? '' : 's'} failed to compile. See Output.`, ok ? 'success' : 'error');
+    if (ok) compiledToast(workspace, `Compiled ${results.length} scripts.`);
+    else toast(`${failed} script${failed === 1 ? '' : 's'} failed to compile. See Output.`, 'error');
     // Refresh error markers in open script tabs.
     for (const tab of workspace.tabs) {
       if (tab.kind === 'file' && tab.element?.setMarkers) tab.element.setMarkers(toMarkers(errors, tab.path));

@@ -1,11 +1,20 @@
 // Base class for every resource editor tab. Subclasses implement decode/encode/build/refresh;
 // this class provides loading, undo/redo (snapshots of the plain-data model), dirty tracking and saving.
 
-import { h, button } from '../../app/dom.js';
+import { h, button, debounce } from '../../app/dom.js';
 import { toast } from '../../app/dialogs.js';
+import { runningGame } from '../../app/running-game.js';
 import { resourceInfo } from '../../lib/core/resource-types.js';
 
 const MAX_UNDO = 200;
+/** How long after an edit the running game is given the editor's unsaved state. */
+const LIVE_DELAY_MS = 150;
+
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
 
 export class ResourceEditor extends HTMLElement {
   constructor() {
@@ -15,6 +24,7 @@ export class ResourceEditor extends HTMLElement {
     this.dirty = false;
     this.model = null;
     this._built = false;
+    this._queueLive = debounce(() => this.syncLive(), LIVE_DELAY_MS);
   }
 
   /**
@@ -34,9 +44,20 @@ export class ResourceEditor extends HTMLElement {
       this.build();
       this._built = true;
       this.refresh();
+      // A game started (or live preview switched on) while this editor has unsaved edits: show them in it.
+      this._liveUnsubscribe = runningGame.subscribe(() => this.syncLive());
+      this.syncLive();
     } catch (e) {
       this.showError(e);
     }
+  }
+
+  /** Closing the tab: the running game goes back to the saved resource. Subclasses must call super. */
+  disconnectedCallback() {
+    this._queueLive.cancel();
+    this._liveUnsubscribe?.();
+    this._liveUnsubscribe = null;
+    if (this._built && this.game) runningGame.setOverride(this.game, this.type, this.number, null);
   }
 
   /** Default loader: decode the resource's bytes. Override for editors that aren't backed by one resource. */
@@ -115,6 +136,48 @@ export class ResourceEditor extends HTMLElement {
       this.workspace?.setTabState(this.tab.id, { dirty });
     }
     this.dispatchEvent(new CustomEvent('editor-change'));
+    if (runningGame.engine) this._queueLive();
+  }
+
+  // ---- live preview in the running game -----------------------------------------------------------
+  /**
+   * The resource as the running game should see it while this editor has unsaved edits. Override when the
+   * editor does not save with encode().
+   * @returns {Uint8Array}
+   */
+  liveBytes() { return this.encode(this.model, this.game.version); }
+
+  /**
+   * Gives the running game this editor's unsaved state (an "override" of the resource), or takes it away
+   * again when there is nothing unsaved: after a save, an undo back to the saved state, or with live preview
+   * switched off. Called a moment after every change; safe to call at any time.
+   */
+  syncLive() {
+    if (!this._built || !this.isConnected || typeof this.type !== 'number') return;
+    if (!runningGame.engineFor(this.game)) {
+      this._cleanBytes = null;
+      return;
+    }
+    let bytes = null;
+    try {
+      if (!this.dirty) {
+        // What the saved state encodes to, to recognise it again after an undo. (The bytes in the game can
+        // differ from it: an original resource is not always encoded the way this editor writes it.)
+        this._cleanBytes = this.liveBytes();
+      } else if (runningGame.livePreview) {
+        bytes = this.liveBytes();
+        const saved = this._cleanBytes ?? this.game.get(this.type, this.number)?.data;
+        if (saved && sameBytes(saved, bytes)) bytes = null;
+      }
+    } catch {
+      // Half-way through an edit the model may not encode: the game keeps what it has until it does.
+      return;
+    }
+    try {
+      runningGame.setOverride(this.game, this.type, this.number, bytes);
+    } catch (e) {
+      this.workspace?.log(`Live preview of ${this.workspace.resourceTitle(this.type, this.number)} failed: ${e.message}`, 'warning');
+    }
   }
 
   // ---- saving ----------------------------------------------------------------------------------

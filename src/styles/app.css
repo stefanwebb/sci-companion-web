@@ -407,3 +407,34 @@ sc-welcome {
     will-change: translate;
   }
 }
+
+/* ---- "Get readable scripts" (src/app/readable-sources.js) ---- */
+.badge.verdict {
+  &.exact { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+  &.close { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+  &.none { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+}
+dialog.dialog {
+  & .readable-candidates {
+    & td { vertical-align: middle; }
+    & label.field { align-items: baseline; white-space: normal; }
+    & label.field strong { color: var(--text); }
+  }
+  & .readable-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  & .readable-evidence, & .readable-details {
+    font-size: 13px;
+    & p { margin: 0 0 6px; }
+    & ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
+    & li { margin: 2px 0; }
+  }
+  & .readable-picker { display: grid; gap: 6px; margin-top: 8px; }
+  & .readable-folders { width: 100%; font-family: var(--font-mono); font-size: 12px; }
+  & .readable-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 1.4em;
+    & progress { width: 160px; flex: none; }
+  }
+  & details > summary { cursor: pointer; color: var(--text-muted); font-size: 13px; }
+}
