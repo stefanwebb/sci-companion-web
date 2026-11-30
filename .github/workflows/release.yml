@@ -1,0 +1,30 @@
+# Pushing a version tag (vX.Y.Z) makes a GitHub release with RELEASE.md as its notes, after the tests pass.
+# When this workflow succeeds, pages.yml deploys that version of the site.
+# The tags are made by the release skills in .claude/skills/ (patch, release, major-release).
+name: Create GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: The tag is the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm test
+      - name: Create the release from RELEASE.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" -F RELEASE.md

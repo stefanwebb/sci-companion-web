@@ -1,11 +1,21 @@
 # Builds the static site with Greenwood and publishes it on GitHub Pages at
 # https://<owner>.github.io/<repository>/ (the build is given that sub-path as BASE_PATH).
+#
+# The site only changes when a release is made: this runs after release.yml has created a release for a
+# version tag, and builds the commit of that tag. (It runs "after the release workflow" rather than "on the
+# tag" because the github-pages environment only accepts deployments started from main, and a workflow
+# started this way counts as main.) To publish a release again, run it by hand and name the tag.
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: [Create GitHub Release]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (e.g. v0.1.0)
+        required: true
 
 permissions:
   contents: read
@@ -18,15 +28,17 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.workflow_run.head_sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       - name: Build
         run: npm run build
         env:
