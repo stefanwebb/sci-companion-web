@@ -1,0 +1,959 @@
+{
+ "source": "11 games: camelot, iceman, kq1new, kq4, lbow1, lsl2, lsl3, pq2, qfg1, qfg2, sq3",
+ "pics": 940,
+ "flatGames": [
+  "kq4",
+  "lsl2",
+  "pq2",
+  "sq3"
+ ],
+ "painterlyGames": [
+  "camelot",
+  "iceman",
+  "kq1new",
+  "lbow1",
+  "lsl3",
+  "qfg1",
+  "qfg2"
+ ],
+ "any": {
+  "colours": {
+   "p10": 5,
+   "p25": 8,
+   "p50": 10,
+   "p75": 12,
+   "p90": 13,
+   "n": 940
+  },
+  "unitsUsed": {
+   "p10": 8,
+   "p25": 12,
+   "p50": 17,
+   "p75": 21,
+   "p90": 24,
+   "n": 940
+  },
+  "ditherPairs": {
+   "p10": 2,
+   "p25": 4,
+   "p50": 8,
+   "p75": 11,
+   "p90": 14,
+   "n": 940
+  },
+  "black": {
+   "p10": 0.0608,
+   "p25": 0.1469,
+   "p50": 0.2912,
+   "p75": 0.5441,
+   "p90": 0.749,
+   "n": 940
+  },
+  "neutral": {
+   "p10": 0.2831,
+   "p25": 0.4018,
+   "p50": 0.5749,
+   "p75": 0.7443,
+   "p90": 0.8825,
+   "n": 940
+  },
+  "dithered": {
+   "p10": 0.0426,
+   "p25": 0.1482,
+   "p50": 0.3317,
+   "p75": 0.5568,
+   "p90": 0.7098,
+   "n": 940
+  },
+  "detailDensity": {
+   "p10": 0.097,
+   "p25": 0.1764,
+   "p50": 0.243,
+   "p75": 0.3065,
+   "p90": 0.3638,
+   "n": 940
+  },
+  "detailTop": {
+   "p10": 0.1048,
+   "p25": 0.5477,
+   "p50": 0.859,
+   "p75": 1.1066,
+   "p90": 1.3614,
+   "n": 940
+  },
+  "detailMiddle": {
+   "p10": 0.8616,
+   "p25": 1.0029,
+   "p50": 1.1567,
+   "p75": 1.3416,
+   "p90": 1.5742,
+   "n": 940
+  },
+  "detailBottom": {
+   "p10": 0.0683,
+   "p25": 0.4069,
+   "p50": 0.7135,
+   "p75": 0.9666,
+   "p90": 1.1814,
+   "n": 940
+  },
+  "detailX": {
+   "p10": 0.4521,
+   "p25": 0.48,
+   "p50": 0.4962,
+   "p75": 0.512,
+   "p90": 0.538,
+   "n": 940
+  },
+  "detailY": {
+   "p10": 0.4006,
+   "p25": 0.442,
+   "p50": 0.4803,
+   "p75": 0.516,
+   "p90": 0.5566,
+   "n": 940
+  },
+  "thinLines": {
+   "p10": 0.0084,
+   "p25": 0.0146,
+   "p50": 0.0255,
+   "p75": 0.0423,
+   "p90": 0.0615,
+   "n": 940
+  },
+  "thinDarkShare": {
+   "p10": 0.1009,
+   "p25": 0.2106,
+   "p50": 0.312,
+   "p75": 0.4298,
+   "p90": 0.54,
+   "n": 937
+  },
+  "frameDarkness": {
+   "p10": -0.0907,
+   "p25": -0.009,
+   "p50": 0.0536,
+   "p75": 0.1404,
+   "p90": 0.281,
+   "n": 940
+  },
+  "largestArea": {
+   "p10": 0.076,
+   "p25": 0.1233,
+   "p50": 0.2204,
+   "p75": 0.4156,
+   "p90": 0.6672,
+   "n": 940
+  },
+  "skyRows": {
+   "p10": 0.0158,
+   "p25": 0.0421,
+   "p50": 0.1158,
+   "p75": 0.3368,
+   "p90": 0.8632,
+   "n": 258
+  },
+  "commands": {
+   "p10": 545,
+   "p25": 1067,
+   "p50": 1798,
+   "p75": 2459,
+   "p90": 2994,
+   "n": 940
+  },
+  "bytes": {
+   "p10": 1878,
+   "p25": 3398,
+   "p50": 5325,
+   "p75": 7255,
+   "p90": 8655,
+   "n": 940
+  },
+  "lines": {
+   "p10": 351,
+   "p25": 662,
+   "p50": 1192,
+   "p75": 1741,
+   "p90": 2175,
+   "n": 940
+  },
+  "fills": {
+   "p10": 24,
+   "p25": 51,
+   "p50": 102,
+   "p75": 169,
+   "p90": 227,
+   "n": 940
+  },
+  "penMarks": {
+   "p10": 0,
+   "p25": 8,
+   "p50": 78,
+   "p75": 269,
+   "p90": 652,
+   "n": 940
+  },
+  "priorityCover": {
+   "p10": 0,
+   "p25": 0.1492,
+   "p50": 0.3485,
+   "p75": 0.5814,
+   "p90": 0.7688,
+   "n": 940
+  },
+  "priorities": {
+   "p10": 0,
+   "p25": 1,
+   "p50": 3,
+   "p75": 5,
+   "p90": 7,
+   "n": 940
+  },
+  "controlCover": {
+   "p10": 0,
+   "p25": 0.0176,
+   "p50": 0.5027,
+   "p75": 0.7526,
+   "p90": 0.8734,
+   "n": 940
+  },
+  "controls": {
+   "p10": 0,
+   "p25": 1,
+   "p50": 2,
+   "p75": 4,
+   "p90": 7,
+   "n": 940
+  }
+ },
+ "flat": {
+  "colours": {
+   "p10": 5,
+   "p25": 7,
+   "p50": 9,
+   "p75": 12,
+   "p90": 13,
+   "n": 372
+  },
+  "unitsUsed": {
+   "p10": 7,
+   "p25": 10,
+   "p50": 14,
+   "p75": 18,
+   "p90": 21,
+   "n": 372
+  },
+  "ditherPairs": {
+   "p10": 2,
+   "p25": 3,
+   "p50": 5,
+   "p75": 7,
+   "p90": 9,
+   "n": 372
+  },
+  "black": {
+   "p10": 0.0672,
+   "p25": 0.1779,
+   "p50": 0.3574,
+   "p75": 0.5703,
+   "p90": 0.7734,
+   "n": 372
+  },
+  "neutral": {
+   "p10": 0.1978,
+   "p25": 0.3791,
+   "p50": 0.5639,
+   "p75": 0.7734,
+   "p90": 0.9125,
+   "n": 372
+  },
+  "dithered": {
+   "p10": 0.0182,
+   "p25": 0.0737,
+   "p50": 0.1696,
+   "p75": 0.2881,
+   "p90": 0.4001,
+   "n": 372
+  },
+  "detailDensity": {
+   "p10": 0.0787,
+   "p25": 0.1366,
+   "p50": 0.2254,
+   "p75": 0.2865,
+   "p90": 0.3386,
+   "n": 372
+  },
+  "detailTop": {
+   "p10": 0,
+   "p25": 0.4296,
+   "p50": 0.7734,
+   "p75": 1.0868,
+   "p90": 1.3092,
+   "n": 372
+  },
+  "detailMiddle": {
+   "p10": 0.8777,
+   "p25": 1.0464,
+   "p50": 1.2384,
+   "p75": 1.4466,
+   "p90": 1.7277,
+   "n": 372
+  },
+  "detailBottom": {
+   "p10": 0,
+   "p25": 0.2024,
+   "p50": 0.6233,
+   "p75": 0.9014,
+   "p90": 1.1187,
+   "n": 372
+  },
+  "detailX": {
+   "p10": 0.4443,
+   "p25": 0.4763,
+   "p50": 0.4954,
+   "p75": 0.512,
+   "p90": 0.5428,
+   "n": 372
+  },
+  "detailY": {
+   "p10": 0.3944,
+   "p25": 0.439,
+   "p50": 0.4799,
+   "p75": 0.5113,
+   "p90": 0.553,
+   "n": 372
+  },
+  "thinLines": {
+   "p10": 0.0072,
+   "p25": 0.013,
+   "p50": 0.0241,
+   "p75": 0.0405,
+   "p90": 0.0615,
+   "n": 372
+  },
+  "thinDarkShare": {
+   "p10": 0.123,
+   "p25": 0.2523,
+   "p50": 0.3957,
+   "p75": 0.4955,
+   "p90": 0.6052,
+   "n": 371
+  },
+  "frameDarkness": {
+   "p10": -0.0769,
+   "p25": -0.0039,
+   "p50": 0.061,
+   "p75": 0.1808,
+   "p90": 0.3317,
+   "n": 372
+  },
+  "largestArea": {
+   "p10": 0.089,
+   "p25": 0.1459,
+   "p50": 0.2733,
+   "p75": 0.4884,
+   "p90": 0.7064,
+   "n": 372
+  },
+  "skyRows": {
+   "p10": 0.0158,
+   "p25": 0.0316,
+   "p50": 0.1368,
+   "p75": 0.3842,
+   "p90": 1,
+   "n": 143
+  },
+  "commands": {
+   "p10": 391,
+   "p25": 883,
+   "p50": 1533,
+   "p75": 2362,
+   "p90": 2860,
+   "n": 372
+  },
+  "bytes": {
+   "p10": 1329,
+   "p25": 2705,
+   "p50": 4429,
+   "p75": 6506,
+   "p90": 7866,
+   "n": 372
+  },
+  "lines": {
+   "p10": 249,
+   "p25": 530,
+   "p50": 999,
+   "p75": 1532,
+   "p90": 2022,
+   "n": 372
+  },
+  "fills": {
+   "p10": 11,
+   "p25": 38,
+   "p50": 77,
+   "p75": 122,
+   "p90": 176,
+   "n": 372
+  },
+  "penMarks": {
+   "p10": 0,
+   "p25": 16,
+   "p50": 171,
+   "p75": 472,
+   "p90": 770,
+   "n": 372
+  },
+  "priorityCover": {
+   "p10": 0,
+   "p25": 0.1557,
+   "p50": 0.4316,
+   "p75": 0.6443,
+   "p90": 0.7993,
+   "n": 372
+  },
+  "priorities": {
+   "p10": 0,
+   "p25": 1,
+   "p50": 3,
+   "p75": 5,
+   "p90": 8,
+   "n": 372
+  },
+  "controlCover": {
+   "p10": 0,
+   "p25": 0,
+   "p50": 0.3431,
+   "p75": 0.7409,
+   "p90": 0.8798,
+   "n": 372
+  },
+  "controls": {
+   "p10": 0,
+   "p25": 0,
+   "p50": 2,
+   "p75": 4,
+   "p90": 6,
+   "n": 372
+  }
+ },
+ "painterly": {
+  "colours": {
+   "p10": 6,
+   "p25": 8,
+   "p50": 10,
+   "p75": 12,
+   "p90": 13,
+   "n": 568
+  },
+  "unitsUsed": {
+   "p10": 10,
+   "p25": 15,
+   "p50": 19,
+   "p75": 22,
+   "p90": 27,
+   "n": 568
+  },
+  "ditherPairs": {
+   "p10": 4,
+   "p25": 7,
+   "p50": 10,
+   "p75": 13,
+   "p90": 16,
+   "n": 568
+  },
+  "black": {
+   "p10": 0.0608,
+   "p25": 0.1283,
+   "p50": 0.2642,
+   "p75": 0.4976,
+   "p90": 0.7417,
+   "n": 568
+  },
+  "neutral": {
+   "p10": 0.3187,
+   "p25": 0.4221,
+   "p50": 0.5799,
+   "p75": 0.7313,
+   "p90": 0.857,
+   "n": 568
+  },
+  "dithered": {
+   "p10": 0.108,
+   "p25": 0.2915,
+   "p50": 0.4851,
+   "p75": 0.6619,
+   "p90": 0.7732,
+   "n": 568
+  },
+  "detailDensity": {
+   "p10": 0.1183,
+   "p25": 0.1892,
+   "p50": 0.2561,
+   "p75": 0.3197,
+   "p90": 0.3733,
+   "n": 568
+  },
+  "detailTop": {
+   "p10": 0.2624,
+   "p25": 0.6193,
+   "p50": 0.909,
+   "p75": 1.1151,
+   "p90": 1.3626,
+   "n": 568
+  },
+  "detailMiddle": {
+   "p10": 0.8464,
+   "p25": 0.976,
+   "p50": 1.1085,
+   "p75": 1.2732,
+   "p90": 1.4273,
+   "n": 568
+  },
+  "detailBottom": {
+   "p10": 0.2352,
+   "p25": 0.4902,
+   "p50": 0.7587,
+   "p75": 0.994,
+   "p90": 1.1877,
+   "n": 568
+  },
+  "detailX": {
+   "p10": 0.4559,
+   "p25": 0.4829,
+   "p50": 0.4966,
+   "p75": 0.5122,
+   "p90": 0.5359,
+   "n": 568
+  },
+  "detailY": {
+   "p10": 0.4028,
+   "p25": 0.4448,
+   "p50": 0.4813,
+   "p75": 0.5184,
+   "p90": 0.5566,
+   "n": 568
+  },
+  "thinLines": {
+   "p10": 0.0089,
+   "p25": 0.0153,
+   "p50": 0.0272,
+   "p75": 0.0429,
+   "p90": 0.0617,
+   "n": 568
+  },
+  "thinDarkShare": {
+   "p10": 0.0942,
+   "p25": 0.198,
+   "p50": 0.2893,
+   "p75": 0.3634,
+   "p90": 0.4627,
+   "n": 566
+  },
+  "frameDarkness": {
+   "p10": -0.0972,
+   "p25": -0.0154,
+   "p50": 0.0504,
+   "p75": 0.1224,
+   "p90": 0.2307,
+   "n": 568
+  },
+  "largestArea": {
+   "p10": 0.0632,
+   "p25": 0.1082,
+   "p50": 0.2018,
+   "p75": 0.3466,
+   "p90": 0.6108,
+   "n": 568
+  },
+  "skyRows": {
+   "p10": 0.0158,
+   "p25": 0.0474,
+   "p50": 0.1105,
+   "p75": 0.2474,
+   "p90": 0.5579,
+   "n": 115
+  },
+  "commands": {
+   "p10": 650,
+   "p25": 1246,
+   "p50": 1880,
+   "p75": 2543,
+   "p90": 3062,
+   "n": 568
+  },
+  "bytes": {
+   "p10": 2268,
+   "p25": 4050,
+   "p50": 5876,
+   "p75": 7587,
+   "p90": 9148,
+   "n": 568
+  },
+  "lines": {
+   "p10": 443,
+   "p25": 799,
+   "p50": 1346,
+   "p75": 1854,
+   "p90": 2277,
+   "n": 568
+  },
+  "fills": {
+   "p10": 32,
+   "p25": 68,
+   "p50": 128,
+   "p75": 190,
+   "p90": 262,
+   "n": 568
+  },
+  "penMarks": {
+   "p10": 0,
+   "p25": 6,
+   "p50": 55,
+   "p75": 161,
+   "p90": 457,
+   "n": 568
+  },
+  "priorityCover": {
+   "p10": 0.0001,
+   "p25": 0.1476,
+   "p50": 0.3172,
+   "p75": 0.5206,
+   "p90": 0.7399,
+   "n": 568
+  },
+  "priorities": {
+   "p10": 1,
+   "p25": 2,
+   "p50": 3,
+   "p75": 5,
+   "p90": 7,
+   "n": 568
+  },
+  "controlCover": {
+   "p10": 0,
+   "p25": 0.0577,
+   "p50": 0.587,
+   "p75": 0.7567,
+   "p90": 0.8636,
+   "n": 568
+  },
+  "controls": {
+   "p10": 0,
+   "p25": 1,
+   "p50": 2,
+   "p75": 4,
+   "p90": 7,
+   "n": 568
+  }
+ },
+ "games": {
+  "camelot": {
+   "colours": 11,
+   "unitsUsed": 20,
+   "ditherPairs": 12,
+   "black": 0.1515,
+   "neutral": 0.5366,
+   "dithered": 0.624,
+   "detailDensity": 0.2792,
+   "detailTop": 0.9598,
+   "detailMiddle": 0.964,
+   "detailBottom": 1.0825,
+   "detailX": 0.4952,
+   "detailY": 0.5065,
+   "thinLines": 0.0228,
+   "thinDarkShare": 0.3191,
+   "frameDarkness": -0.0263,
+   "largestArea": 0.1556,
+   "skyRows": null,
+   "commands": 2186,
+   "bytes": 6361,
+   "lines": 1289,
+   "fills": 116,
+   "penMarks": 377,
+   "priorityCover": 0.3624,
+   "priorities": 3,
+   "controlCover": 0.5894,
+   "controls": 2
+  },
+  "iceman": {
+   "colours": 8,
+   "unitsUsed": 16,
+   "ditherPairs": 8,
+   "black": 0.2469,
+   "neutral": 0.5936,
+   "dithered": 0.4702,
+   "detailDensity": 0.2181,
+   "detailTop": 0.8841,
+   "detailMiddle": 1.2467,
+   "detailBottom": 0.6312,
+   "detailX": 0.4964,
+   "detailY": 0.4618,
+   "thinLines": 0.0235,
+   "thinDarkShare": 0.3282,
+   "frameDarkness": 0.0432,
+   "largestArea": 0.2569,
+   "skyRows": 0.0947,
+   "commands": 1295,
+   "bytes": 4601,
+   "lines": 943,
+   "fills": 54,
+   "penMarks": 30,
+   "priorityCover": 0.3112,
+   "priorities": 3,
+   "controlCover": 0.4209,
+   "controls": 2
+  },
+  "kq1new": {
+   "colours": 10,
+   "unitsUsed": 20,
+   "ditherPairs": 11,
+   "black": 0.2109,
+   "neutral": 0.4018,
+   "dithered": 0.601,
+   "detailDensity": 0.2238,
+   "detailTop": 0.8803,
+   "detailMiddle": 1.1512,
+   "detailBottom": 0.6368,
+   "detailX": 0.496,
+   "detailY": 0.4691,
+   "thinLines": 0.0196,
+   "thinDarkShare": 0.2671,
+   "frameDarkness": 0.0528,
+   "largestArea": 0.1962,
+   "skyRows": 0.3632,
+   "commands": 2441,
+   "bytes": 6811,
+   "lines": 1911,
+   "fills": 139,
+   "penMarks": 18,
+   "priorityCover": 0.4171,
+   "priorities": 5,
+   "controlCover": 0.3666,
+   "controls": 3
+  },
+  "kq4": {
+   "colours": 9,
+   "unitsUsed": 14,
+   "ditherPairs": 5,
+   "black": 0.4027,
+   "neutral": 0.5067,
+   "dithered": 0.1799,
+   "detailDensity": 0.2434,
+   "detailTop": 0.7573,
+   "detailMiddle": 1.274,
+   "detailBottom": 0.5462,
+   "detailX": 0.5019,
+   "detailY": 0.4792,
+   "thinLines": 0.0271,
+   "thinDarkShare": 0.425,
+   "frameDarkness": 0.1298,
+   "largestArea": 0.3618,
+   "skyRows": 0.1526,
+   "commands": 2000,
+   "bytes": 5377,
+   "lines": 1209,
+   "fills": 86,
+   "penMarks": 445,
+   "priorityCover": 0.4593,
+   "priorities": 4,
+   "controlCover": 0.488,
+   "controls": 3
+  },
+  "lbow1": {
+   "colours": 10,
+   "unitsUsed": 19,
+   "ditherPairs": 10,
+   "black": 0.49,
+   "neutral": 0.7017,
+   "dithered": 0.3853,
+   "detailDensity": 0.304,
+   "detailTop": 0.8247,
+   "detailMiddle": 1.189,
+   "detailBottom": 0.7084,
+   "detailX": 0.4992,
+   "detailY": 0.4857,
+   "thinLines": 0.0407,
+   "thinDarkShare": 0.2986,
+   "frameDarkness": 0.0633,
+   "largestArea": 0.2073,
+   "skyRows": 0.0579,
+   "commands": 1634,
+   "bytes": 5996,
+   "lines": 1047,
+   "fills": 204,
+   "penMarks": 25,
+   "priorityCover": 0.2825,
+   "priorities": 3,
+   "controlCover": 0.6988,
+   "controls": 4
+  },
+  "lsl2": {
+   "colours": 10,
+   "unitsUsed": 16,
+   "ditherPairs": 6,
+   "black": 0.1943,
+   "neutral": 0.5552,
+   "dithered": 0.2367,
+   "detailDensity": 0.2323,
+   "detailTop": 0.8682,
+   "detailMiddle": 1.1697,
+   "detailBottom": 0.7501,
+   "detailX": 0.492,
+   "detailY": 0.4815,
+   "thinLines": 0.0273,
+   "thinDarkShare": 0.3732,
+   "frameDarkness": 0.0432,
+   "largestArea": 0.1911,
+   "skyRows": 0.1684,
+   "commands": 1245,
+   "bytes": 3911,
+   "lines": 776,
+   "fills": 92,
+   "penMarks": 191,
+   "priorityCover": 0.4233,
+   "priorities": 3,
+   "controlCover": 0.7193,
+   "controls": 2
+  },
+  "lsl3": {
+   "colours": 10,
+   "unitsUsed": 16,
+   "ditherPairs": 7,
+   "black": 0.3176,
+   "neutral": 0.5562,
+   "dithered": 0.3345,
+   "detailDensity": 0.2124,
+   "detailTop": 0.9601,
+   "detailMiddle": 1.0834,
+   "detailBottom": 0.799,
+   "detailX": 0.5012,
+   "detailY": 0.4738,
+   "thinLines": 0.0238,
+   "thinDarkShare": 0.2656,
+   "frameDarkness": 0.0504,
+   "largestArea": 0.2304,
+   "skyRows": 0.1263,
+   "commands": 1451,
+   "bytes": 4579,
+   "lines": 1041,
+   "fills": 72,
+   "penMarks": 121,
+   "priorityCover": 0.3584,
+   "priorities": 2,
+   "controlCover": 0.587,
+   "controls": 3
+  },
+  "pq2": {
+   "colours": 11,
+   "unitsUsed": 13,
+   "ditherPairs": 4,
+   "black": 0.4727,
+   "neutral": 0.6756,
+   "dithered": 0.0831,
+   "detailDensity": 0.1831,
+   "detailTop": 0.7136,
+   "detailMiddle": 1.3534,
+   "detailBottom": 0.3436,
+   "detailX": 0.4932,
+   "detailY": 0.4838,
+   "thinLines": 0.0206,
+   "thinDarkShare": 0.3211,
+   "frameDarkness": 0.136,
+   "largestArea": 0.4512,
+   "skyRows": 0.1053,
+   "commands": 1185,
+   "bytes": 4066,
+   "lines": 735,
+   "fills": 66,
+   "penMarks": 32,
+   "priorityCover": 0.5047,
+   "priorities": 3,
+   "controlCover": 0.3058,
+   "controls": 1
+  },
+  "qfg1": {
+   "colours": 10,
+   "unitsUsed": 20,
+   "ditherPairs": 13,
+   "black": 0.2888,
+   "neutral": 0.5972,
+   "dithered": 0.5183,
+   "detailDensity": 0.3075,
+   "detailTop": 0.9624,
+   "detailMiddle": 1.1179,
+   "detailBottom": 0.6324,
+   "detailX": 0.4955,
+   "detailY": 0.4739,
+   "thinLines": 0.0375,
+   "thinDarkShare": 0.2913,
+   "frameDarkness": 0.0799,
+   "largestArea": 0.1455,
+   "skyRows": 0.1053,
+   "commands": 1879,
+   "bytes": 5719,
+   "lines": 1452,
+   "fills": 180,
+   "penMarks": 43,
+   "priorityCover": 0.234,
+   "priorities": 3,
+   "controlCover": 0.7424,
+   "controls": 2
+  },
+  "qfg2": {
+   "colours": 9,
+   "unitsUsed": 18,
+   "ditherPairs": 10,
+   "black": 0.1645,
+   "neutral": 0.6283,
+   "dithered": 0.6156,
+   "detailDensity": 0.2211,
+   "detailTop": 0.8838,
+   "detailMiddle": 1.1679,
+   "detailBottom": 0.6547,
+   "detailX": 0.4943,
+   "detailY": 0.4797,
+   "thinLines": 0.0272,
+   "thinDarkShare": 0.1928,
+   "frameDarkness": 0.0608,
+   "largestArea": 0.2578,
+   "skyRows": 0.1211,
+   "commands": 1627,
+   "bytes": 5865,
+   "lines": 1237,
+   "fills": 128,
+   "penMarks": 3,
+   "priorityCover": 0.2173,
+   "priorities": 2,
+   "controlCover": 0.4632,
+   "controls": 1
+  },
+  "sq3": {
+   "colours": 8,
+   "unitsUsed": 12,
+   "ditherPairs": 4,
+   "black": 0.3758,
+   "neutral": 0.5384,
+   "dithered": 0.1475,
+   "detailDensity": 0.216,
+   "detailTop": 0.7787,
+   "detailMiddle": 1.2283,
+   "detailBottom": 0.6851,
+   "detailX": 0.4967,
+   "detailY": 0.4795,
+   "thinLines": 0.0214,
+   "thinDarkShare": 0.4161,
+   "frameDarkness": 0.0259,
+   "largestArea": 0.1878,
+   "skyRows": 0.0789,
+   "commands": 1463,
+   "bytes": 4194,
+   "lines": 1088,
+   "fills": 70,
+   "penMarks": 68,
+   "priorityCover": 0.3107,
+   "priorities": 2,
+   "controlCover": 0.0198,
+   "controls": 1
+  }
+ }
+}

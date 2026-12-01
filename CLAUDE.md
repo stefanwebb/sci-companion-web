@@ -136,5 +136,10 @@ timers, no `Date`; the host calls `engine.advance(ms)` and time is game time, so
   options or formats run `node scripts/gen-skill-reference.mjs` (test/skill-reference.test.js fails otherwise); it
   also regenerates `docs/cli/commands.mdx` and `formats.mdx`. Update SKILL.md's examples and the matching
   `docs/cli/` pages if a workflow changed.
+- The skill in `.claude/skills/sci-ega-art/` makes and changes EGA pics for agents: scene scripts paint with
+  `scripts/egakit.mjs`, which imports `src/lib/resources/pic.js`, `pic-render.js`, `core/game.js` and
+  `image/png.js` directly and checks every pic it writes against `drawPic`. `test/skill-ega-art.test.js` fails
+  if a change to those modules breaks it; its Sierra ranges (`scripts/reference.json`) are rebuilt with
+  `scripts/build_reference.mjs GAMES_FOLDER`.
 - CLI tests: `test/cli-*.test.js` with `tempGame()` / `runCli()` from `test/cli-helpers.js`. Never run a writing
   command against `vendor/` — always on a temp copy.
