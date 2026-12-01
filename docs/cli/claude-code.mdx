@@ -11,6 +11,12 @@ What it contains:
 - `SKILL.md`: the ground rules (game folder, `--json`, `--dry-run` and `--backup`, validation), resource selectors, formats, common tasks and pitfalls. The [command line pages](/cli/overview) of this site are written from it.
 - `references/commands.md` and `references/formats.md`: every command and format, generated from the CLI.
 
+## EGA backgrounds
+
+A second skill, `.claude/skills/sci-ega-art/`, makes and changes the backgrounds of SCI0 games: pics with their visual, priority and control screens, in the style of Sierra's games of 1988 to 1990. Ask for "a watermill by a pond for room 20", give it a concept image to redraw, or name an existing pic and a change ("add a well beside the path in pic 1"). Claude paints the scene with the skill's drawing kit, which writes the pic as line, fill and pen commands and checks it against the app's own renderer, then tests it in the template game with the hero standing where you would walk.
+
+The background in the screenshots of this project's README was made this way.
+
 ## Keeping it in sync
 
 The command and format references, here and in the skill, are generated from the CLI's own catalog (`help --json` and `formats --json`):

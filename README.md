@@ -1,107 +1,44 @@
-# SCI Companion for the web
+<h1><img src="src/favicon.svg" alt="" width="40" height="40" align="top">&nbsp;SCI Companion for the web</h1>
 
-A browser reimplementation of [SCI Companion](https://scicompanion.com/)
-([source](https://github.com/icefallgames/SCICompanion)), the IDE for games built on Sierra's Creative
-Interpreter, **SCI0 through SCI1.1**. Built with [Greenwood](https://greenwoodjs.dev/) and plain web standards:
-custom elements, ES modules, Canvas, Web Audio, IndexedDB, the File System Access API and the CSS Custom
-Highlight API. There are no frameworks and no runtime dependencies; the only dev dependency is Greenwood itself.
+SCI Companion for the web is an IDE for the adventure games made with Sierra's Creative Interpreter, **SCI0
+through SCI1.1**: the engine behind King's Quest IV, Space Quest III, Quest for Glory and many others. It is a
+browser reimplementation of Phil Fortier's [SCI Companion](https://scicompanion.com/)
+([source](https://github.com/icefallgames/SCICompanion)) with editors for views, pics, scripts, text, sound,
+fonts, cursors and palettes, a compiler and decompiler for SCI Script, and templates to start a game from.
+Everything runs locally in the browser, and game files are never uploaded anywhere.
 
-Everything runs locally in the browser. Game files are never uploaded anywhere.
+The original is a Windows desktop application; the web port puts the same tools on any computer with a browser
+and nothing to install. It also adds what the desktop application does not have: a built-in interpreter that
+runs the open game beside the editors, with save states and edits that show in the running game as you make
+them; a debugger with breakpoints, stepping, the call stack, variables and objects; a command line that does
+everything the app does, for scripts and AI agents; and Claude Code skills that use it, one to work on a game
+through the command line and one to draw EGA backgrounds.
 
-**Use it:** [stefanwebb.github.io/sci-companion-web](https://stefanwebb.github.io/sci-companion-web/), published from
-`main` by GitHub Actions. **Documentation:** the [Mintlify](https://mintlify.com/) site in [`docs/`](docs/)
-(`cd docs && npx mint dev` to preview it).
+**Open the app and read the documentation at
+[stefanwebb.github.io/sci-companion-web](https://stefanwebb.github.io/sci-companion-web/).** How to use the
+editors, run and debug games, use the command line, run the project locally and work on its code are all there;
+the pages' sources are in [`docs/`](docs/).
 
-## Running it
+![The pic editor on the left, the same room running in the built-in interpreter on the right](docs/images/run-beside-editor.png)
 
-```sh
-npm install
-npm run dev      # http://localhost:1984 with live reload
-npm run build    # static site in public/
-npm run serve    # serve the production build on http://localhost:8080
-BASE_PATH=/sci-companion-web npm run build   # a build served from a sub-path, as on GitHub Pages
-npm test         # unit tests (node --test), no browser needed
-```
+## Screenshots
 
-Requires Node.js 22.18 or newer.
+**Pics.** Backgrounds are lists of drawing commands. Scrub through them, edit any point, and switch between the
+visual, priority and control screens.
 
-## Command line (headless)
+![The pic editor showing a watermill background and its list of 4,063 drawing commands](docs/images/pic-editor.png)
 
-Everything the app does is also available from the terminal, for scripting and for AI agents such as Claude Code:
+**Debugger.** Stop the running game at a breakpoint on `Object::method`, a kernel function or a selector, then
+step through it with the call stack, variables and objects beside the script's source.
 
-```sh
-node cli/sci.js help                                    # all commands (also: npm run sci -- help)
-node cli/sci.js info -g ~/games/kq4                     # engine version, resource counts
-node cli/sci.js extract view -o sprites -g ~/games/kq4  # every view as a lossless PNG sheet
-node cli/sci.js extract pic:1 --format tiff --screen all -g ~/games/kq4
-node cli/sci.js import hero.png --as view:12 -g mygame  # images, MIDI, WAV, text, JSON, patch files
-node cli/sci.js compile -g mygame --json                # structured compile errors
-node cli/sci.js decompile --all -g ~/games/kq4
-node cli/sci.js new-game mygame --template sci11 --name "My Game"
-node cli/sci.js run -g mygame --seconds 20 --screenshot room.png   # play it headless and look
-```
+![The script editor beside the game, paused at a breakpoint, with the call stack, disassembly and variables](docs/images/debugger.png)
 
-77 commands cover inspecting games, extracting and importing every resource type (PNG / TIFF / GIF, MIDI, WAV,
-text, TSV, JSON and SCI patch files), editing text, messages, vocabulary, sounds, palettes and pics, compiling,
-decompiling and disassembling scripts, running a game with scripted input, and project management. `--json` gives one machine-readable result per
-command, `--dry-run` previews changes and `--backup` keeps the originals. Exported images are palette-indexed and
-carry their placement data, so they import back losslessly.
+**Views.** Loops and cels with pixel tools, mirrors, transforms and an animation preview.
 
-The repository includes a [Claude Code skill](.claude/skills/sci-companion/SKILL.md) that teaches Claude to use
-the CLI: open the repository in Claude Code and ask for things like "extract all the sprites from this game".
-Its command reference is generated from the CLI (`node scripts/gen-skill-reference.mjs`; a test keeps it in sync).
+![The view editor with the hero's walking loops, a zoomed cel and the EGA palette](docs/images/view-editor.png)
 
-## What it does
-
-| Area | Features |
-| --- | --- |
-| Games | Create from the SCI0 (EGA, parser) or SCI1.1 (VGA, point-and-click) template; open a game folder or zip (also by drag and drop); automatic engine detection; games are kept in IndexedDB; write back to the folder (Chromium) or export a zip |
-| Explorer | Every resource by type with thumbnails; create, import/export patch files, rename, renumber, duplicate, delete; find in files; compact resource packages |
-| Views | Loops and cels, pixel tools, mirrors, placement, transforms, animation preview, image / sprite-sheet import with palette matching, quantization and dithering, PNG and GIF export |
-| Pics | Command-list editing with instant scrubbing, visual / priority / control screens, line, pen, fill and ellipse tools, point editing, EGA dither palettes, VGA background import, priority bands, fake ego, SCI1.1 polygons |
-| Scripts | Syntax-highlighted source editor, compiler for SCI Script (Sierra and SCI Studio syntax), disassembler, decompiler |
-| Text | Text resources, SCI1.1 messages with noun / case / verb / talker headers, parser vocabulary |
-| Sound | Piano-roll view, per-device channels, cues and loop points, built-in synthesizer or Web MIDI output, MIDI import/export, digital audio clips (WAV import/export) |
-| Running games | A built-in interpreter for SCI0 to SCI1.1 (EGA and VGA, parser and point-and-click, AdLib / PCjr / PC speaker music, digital sound): run the open game beside the editors, save states, the game's own save and restore, a debugger (breakpoints, stepping, call stack, variables, objects), and edits to pictures, views, text and the rest showing in the running game as you make them. Headless from the command line with scripted input and screenshots |
-| Other | Fonts (incl. generating one from a system font), cursors, palettes, selector / kernel / class tables, hex view for everything else |
-
-Not included: lip-sync generation and SCI2 (32-bit) games.
-
-## Project layout
-
-```
-src/
-  pages/, layouts/      Greenwood pages (the app, the help page) and the shared HTML shell
-  components/           custom elements: shell, explorer, shared widgets, one editor per resource type
-  app/                  browser glue: workspace state, IndexedDB store, file access, dialogs, registrations
-  lib/                  pure logic with no DOM, usable from Node (also: convert/ formats, image/ PNG+TIFF+GIF, project/)
-    core/               byte streams, engine version model + detection, resource maps/packages, codecs, zip
-    resources/          one codec per resource format (view, pic, font, cursor, palette, text, message, …)
-    script/             parser, compiler, compiled-script reader, disassembler, decompiler, .sco files
-    audio/              MIDI and WAV files, synthesizer, sound player
-  styles/               global CSS (design tokens, controls, per-editor sheets)
-  assets/templates/     generated packs (zips as base64 JSON) of the template games, samples and headers
-vendor/scicompanion/    files copied from the original distribution (see below)
-test/                   node:test suites
-cli/                    the command-line interface (sci.js, one module per command group in commands/)
-docs/                   the documentation site (Mintlify: docs.json and one .mdx per page)
-.github/workflows/      ci.yml: tests on every push; release.yml: a version tag makes a GitHub release;
-                        pages.yml: then builds that release and publishes it on GitHub Pages
-.claude/skills/         Claude Code skills: sci-companion (the CLI), and patch / release / major-release
-CHANGELOG.md, RELEASE.md  what changed in each version; the notes of the latest release
-scripts/                build-templates.mjs (repacks vendor/), gen-skill-reference.mjs
-```
-
-`CLAUDE.md` documents the code conventions in more detail.
-
-### Testing against real games
-
-The unit tests run on the two template games in `vendor/`. Many suites have extra, opt-in checks that run over
-any SCI games you have:
-
-```sh
-SCI_TEST_GAMES=/path/to/folder-of-game-folders npm test
-```
+The screenshots show a game made from the SCI0 template, with a background drawn by the
+[`sci-ega-art`](.claude/skills/sci-ega-art/SKILL.md) skill.
 
 ## Licence and credits
 

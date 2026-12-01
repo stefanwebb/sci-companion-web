@@ -13,6 +13,8 @@ No frameworks, no runtime npm dependencies. Licensed GPL-3.0-or-later (it ports 
 - Releases: the site on GitHub Pages changes only when a version tag `vX.Y.Z` is pushed (`release.yml` makes the
   GitHub release from `RELEASE.md`, then `pages.yml` deploys that commit). Use the skills `/patch`, `/release`,
   `/major-release`; user-visible changes go in `CHANGELOG.md`. Pushes to `main` only run the tests (`ci.yml`).
+  The app shows its version beside its name from `src/app/version.js`, which `npm version` rewrites from
+  `package.json` (`scripts/sync-version.mjs`).
 - `npm run templates` – repack `vendor/scicompanion/` into `src/assets/templates/*.json` (zips wrapped in JSON as base64, so any static server serves them)
 
 ## Layout
