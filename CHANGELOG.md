@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-11-30
 
 ### New features
 
@@ -9,6 +9,11 @@
 ### Improvements
 
 - The version number is shown beside the app's name in the top bar.
+
+### Documentation
+
+- A shorter README: highlights, links to the app and to the [documentation](https://sci-companion.mintlify.site/), screenshots of the pic editor, debugger and view editor, and a gallery of backgrounds drawn by Claude Code with the new skill.
+- The Claude Code page of the documentation describes the EGA art skill.
 
 ## 0.1.0 — 2026-11-29
 
