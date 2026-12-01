@@ -58,6 +58,42 @@ step through it with the call stack, variables and objects beside the script's s
 The screenshots show a game made from the SCI0 template, with a background drawn by the
 [`sci-ega-art`](.claude/skills/sci-ega-art/SKILL.md) skill.
 
+## Vibe coding
+
+Every background below was drawn by Claude Code with the [`sci-ega-art`](.claude/skills/sci-ega-art/SKILL.md)
+skill from a request in plain words. Each is a real SCI0 pic, with priority and control screens, that loads and
+plays in the template game; the captions are the requests, shortened.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/ega/watermill.png" alt="A stone watermill with a red roof, a wooden wheel fed by a flume, a pond and a willow"></td>
+    <td width="50%"><img src="docs/images/ega/fishing-village.png" alt="Thatched cottages, a jetty and boats on a beach at sunset"></td>
+  </tr>
+  <tr>
+    <td>"A watermill by its pond, in the flat style of King's Quest IV."</td>
+    <td>"A fishing village by the sea at sunset: a jetty, a couple of cottages, a boat or two. The player can walk out onto the jetty."</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/ega/graveyard.png" alt="A ruined chapel, gravestones, an iron gate and a dead tree under a full moon"></td>
+    <td><img src="docs/images/ega/corridor.png" alt="A deep starship corridor in magenta and blue on black"></td>
+  </tr>
+  <tr>
+    <td>"An old graveyard by moonlight beside a ruined chapel, painterly like Hero's Quest."</td>
+    <td>"A spaceship corridor in deep one-point perspective, neon magenta and blue on black. The player can go through the first door on the left."</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/ega/well-before.png" alt="A forest glade with a path, a stream and rocks"></td>
+    <td><img src="docs/images/ega/well-after.png" alt="The same glade with a stone well added beside the path"></td>
+  </tr>
+  <tr>
+    <td colspan="2">Changing an existing pic: "Add an old stone well with a little wooden roof to the left of the path. The player shouldn't be able to walk through it, but should be able to walk behind it." Before and after; the original drawing commands are kept and the well is added to them.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/ega/lava-cavern.png" alt="A lava cavern with a winding stone path to a dark tunnel"></td>
+    <td>From a concept image: "Make this concept art for a lava cavern into an EGA pic. The winding stone path is where the player walks."</td>
+  </tr>
+</table>
+
 ## Licence and credits
 
 This project is free software under the GNU General Public License, version 3 or (at your option) any later
