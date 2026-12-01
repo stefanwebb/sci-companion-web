@@ -21,7 +21,7 @@ Read `package.json` for `"version": "X.Y.Z"`. Next version is `X.Y.(Z+1)`.
 
 ### 2. Update version
 
-Set the version in `package.json` and `package-lock.json` (nothing else carries it):
+Set the version in `package.json` and `package-lock.json`. The command also rewrites `src/app/version.js`, which the app shows beside its name (`scripts/sync-version.mjs`; `test/version.test.js` fails if it differs):
 
 ```bash
 npm version X.Y.(Z+1) --no-git-tag-version
@@ -54,7 +54,7 @@ Replace the entire contents of `RELEASE.md` with only the body of the new change
 ### 5. Commit and tag
 
 ```bash
-git add package.json package-lock.json CHANGELOG.md RELEASE.md
+git add package.json package-lock.json src/app/version.js CHANGELOG.md RELEASE.md
 git commit -m "Release vX.Y.(Z+1): <one-line summary>"
 git tag -a vX.Y.(Z+1) HEAD -m "<same one-line summary>"
 git push origin main --follow-tags

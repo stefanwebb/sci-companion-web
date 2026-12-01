@@ -2,6 +2,7 @@
 
 import { h, icon, button, clear, fill, cmdKey, shortcutLabel, formatBytes, appUrl } from '../app/dom.js';
 import { workspace, store } from '../app/workspace.js';
+import { VERSION } from '../app/version.js';
 import { showMenu, toast, confirmDialog, showDialog, alertDialog } from '../app/dialogs.js';
 import { filesFromDrop, supportsDirectoryPicker } from '../app/fs-access.js';
 import { createEditorElement } from '../app/editors.js';
@@ -53,7 +54,8 @@ export class App extends HTMLElement {
     const topbar = h('header', { class: 'topbar' },
       h('a', { class: 'brand', href: '/', onclick: (e) => { e.preventDefault(); } },
         h('img', { src: appUrl('/favicon.svg'), alt: '', width: 20, height: 20, class: 'pixel' }),
-        h('span', null, 'SCI Companion')),
+        h('span', null, 'SCI Companion'),
+        h('span', { class: 'version', title: `Version ${VERSION}` }, `v${VERSION}`)),
       this.gameTitle,
       h('span', { class: 'spacer' }),
       this.gameActions,

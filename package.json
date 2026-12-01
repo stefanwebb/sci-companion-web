@@ -14,7 +14,8 @@
     "serve": "greenwood serve",
     "test": "node --test 'test/**/*.test.js'",
     "templates": "node scripts/build-templates.mjs",
-    "sci": "node cli/sci.js"
+    "sci": "node cli/sci.js",
+    "version": "node scripts/sync-version.mjs"
   },
   "devDependencies": {
     "@greenwood/cli": "^0.34.0"
