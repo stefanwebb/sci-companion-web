@@ -19,7 +19,7 @@ An IDE for Sierra's SCI0 to SCI1.1 adventure games that runs in your browser.
   and installs those that agree.
 - **Runs anywhere there is a modern web browser.** Windows, macOS, Linux or a Chromebook, with nothing to
   install. Game files stay on your computer.
-- **A command line for Claude Code and other agents.** Every function of the app works from the terminal, with
+- **A CLI tool for Claude Code and other agents.** Every function of the app works from the terminal, with
   JSON output, and a Claude Code skill teaches agents to use it.
 - **An agent skill that draws SCI vector backgrounds.** It paints new EGA pics, with their priority and control
   screens, in a style measured from more than 900 backgrounds of 11 Sierra games.
